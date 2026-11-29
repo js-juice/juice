@@ -559,13 +559,15 @@ const BASE_STYLES = {
         display: "block",
         width: "100%",
         fontFamily: "var(--form-input-font-family, inherit)",
-        color: "var(--input-color, #293241)",
         backgroundColor: "transparent",
         border: 0,
         outline: 0,
         padding: 0,
         margin: 0,
         fontSize: "inherit"
+    },
+    "input.native, textarea.native": {
+        color: "var(--input-color, #293241)"
     },
     "input.native:-webkit-autofill, textarea.native:-webkit-autofill": {
         WebkitBoxShadow: "0 0 0 1000px var(--input-state-bgcolor, var(--input-prefill-bgcolor, #e8f0fe)) inset"

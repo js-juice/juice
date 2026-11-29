@@ -8,7 +8,7 @@ Importing the Juice service does not create an app global or connect a socket.
 import Notifications from './notifications.mjs';
 const notifications = new Notifications();
 const notice = notifications.notify({
-    title: 'Uploading', content: 'Uploading your image',
+    title: 'Uploading', subtitle: 'hero.jpg · 4.2 MB', content: 'Uploading your image',
     status: 'processing', progress: 0.4, duration: 0,
 });
 notice.progress = 0.8;
@@ -17,8 +17,10 @@ notice.success(); // full progress and dismissal after 2 seconds
 ```
 
 `notify` uses milliseconds and 0..1 progress. Zero duration keeps a card open.
-Titles/messages are plain text. Icons are URLs; custom graphics can use the
-notification's named `icon` slot.
+Titles, subtitles and messages are plain text. The subtitle sits directly under
+the title in a smaller size and is hidden when empty; theme it with
+`--notification-subtitle-color` (falls back to `--color-text-tertiary`).
+Icons are URLs; custom graphics can use the notification's named `icon` slot.
 
 The adapted Maldelo API is available through `realTimeMessage(message, id)` and
 `notify({ list, realtime })`. Realtime messages accept `caption`, `message`,

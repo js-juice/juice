@@ -31,7 +31,7 @@ export class Notifier extends Component.HTMLElement {
         if (!options || typeof options !== "object") return;
         const element = options instanceof Notification ? options : this.ownerDocument.createElement(Notification.tag);
         if (element !== options) {
-            for (const key of ["title", "content", "icon", "duration", "progress", "status"]) {
+            for (const key of ["title", "subtitle", "content", "icon", "duration", "progress", "status"]) {
                 if (options[key] != null) element.setAttribute(key, options[key]);
             }
         }
