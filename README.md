@@ -2,6 +2,10 @@
 
 ![js-juice logo](brand/logo-long.svg)
 
+JUICE.JS — Build without the baggage.
+
+A modular JavaScript ecosystem built from the ground up. Runtime, UI, data, forms, animation, and graphics — designed to work together without forcing developers into a rigid framework.
+
 `js-juice` is an ES module monorepo for the Juice JavaScript framework. It contains the core runtime, shared configuration, data utilities, form web components, UI components, animation systems, brand/style assets, and the Squeeze Electron extraction tool.
 
 This README intentionally excludes the `waiting/` directory.
