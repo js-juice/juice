@@ -8,36 +8,12 @@ import DotNotation from "../core/Util/DotNotation.mjs";
 import DEFAULT_CONFIG from "./defaults.mjs";
 import MANIFEST from "./manifest.json" with { type: "json" };
 
-function parseFilePath(path) {
-    return {
-        name: path.split("/").pop(),
-        path,
-        dir: path.substr(0, path.lastIndexOf("/")),
-        ext: path.split(".").pop()
-    };
-}
-
-function currentFile(meta = import.meta) {
-    const _url = meta.url;
-    return parseFilePath(_url);
-}
-
-const CONFIG_DIR = currentFile(import.meta).dir;
-const MANIFEST_PATH = CONFIG_DIR + "/manifest.json";
-
 const root = typeof globalThis !== "undefined" ? globalThis : {};
-const juiceRootDir = import.meta.resolve("../");
-const manifestFilePath = import.meta.resolve("./manifest.json");
 
-function loadJSON(path) {
-    try {
-        return JSON.parse(root.fetch(path).then((res) => res.text()));
-    } catch (e) {
-        return {};
-    }
-}
-
-const manifestJSON = loadJSON(manifestFilePath);
+// The manifest ships with the bundle (Vite inlines the JSON import), so there is no runtime file
+// to fetch: resolving "./manifest.json" against a bundled chunk pointed at a path that never
+// exists (build/assets/manifest.json), which 404'd on every page that loaded Juice.
+const manifestJSON = MANIFEST;
 
 function isPlainObject(value) {
     return value != null && typeof value === "object" && !Array.isArray(value);

@@ -36,29 +36,65 @@ export function formRow(...inputs) {
     return new FormRow(...inputs);
 }
 
+export function type(object) {
+    // Determine input type without mutating the input object
+    let inputType = object.type || "text";
+    if (typeof object.type === "string" && object.type.includes("input-") && !object.tag) {
+        // If type includes the input prefix set input tag
+        object.tag = object.type;
+        object.type = object.type.replace("input-", "");
+    }
+    return inputType;
+}
+
+export function name(object) {
+    return object.name ?? object.id ?? null;
+}
+
 export function input(object) {
-    if (!object.type) object.type = "text";
-    const input = document.createElement(`input-${object.tag || object.type}`);
-    input.name = object.name;
-    input.value = object.value;
-    if (object.id) input.id = object.id;
-    delete object.id;
-    if (object.className) input.className = object.className;
-    delete object.className;
+    const inputFn = input;
+    object = { ...object };
+    const inputType = type(object);
+    const tagName = inputType.startsWith("input-") ? inputType : `input-${inputType}`;
+    const input = document.createElement(tagName);
+    delete object.type;
+    input.name = name(object);
+    if (inputType == "fieldset") {
+        if (Array.isArray(object.fields)) {
+            object.fields.map((schema) => input.appendChild(inputFn(schema)));
+        } else {
+            for (let key in object.fields) {
+                const schema = object.fields[key];
+                input.appendChild(inputFn(schema));
+            }
+        }
+    }
+    input.value =
+        object.value !== undefined && object.value !== null
+            ? String(object.value)
+            : object.default !== undefined && object.default !== null
+              ? String(object.default)
+              : "";
+
     if (object.class) {
         if (typeof object.class === "string") {
-            input.className = object.class;
+            // Merge class string with any existing className
+            input.className = [input.className, object.class].filter(Boolean).join(" ");
         } else if (Array.isArray(object.class)) {
             for (let i = 0; i < object.class.length; i++) {
                 input.classList.add(object.class[i]);
             }
         }
-        delete object.class;
     }
-    if (object.options) {
-        for (let i = 0; i < object.options.length; i++) {
-            let value = object.options[i].value || object.options[i];
-            let label = object.options[i].label || object.options[i];
+    if (object.options || object.set) {
+        let options = object.options || object.set;
+        // If options is an object (not array), convert to array of { value, label }
+        if (!Array.isArray(options) && typeof options === "object") {
+            options = Object.entries(options).map(([label, value]) => ({ label, value }));
+        }
+        for (let i = 0; i < options.length; i++) {
+            let value = options[i].value !== undefined ? options[i].value : options[i];
+            let label = options[i].label !== undefined ? options[i].label : options[i];
             const option = document.createElement("option");
             option.value = value;
             option.textContent = label;
@@ -67,16 +103,202 @@ export function input(object) {
         delete object.options;
     }
 
-    for (let i = 0; i < Object.keys(object).length; i++) {
-        input.setAttribute(Object.keys(object)[i], object[Object.keys(object)[i]]);
+    for (let key of Object.keys(object)) {
+        const value = object[key];
+        // Only set attribute if value is a primitive (string, number, boolean)
+        if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
+            input.setAttribute(key, value);
+        }
+        // Optionally, serialize arrays or objects if needed
+        // else if (Array.isArray(value) || typeof value === "object") {
+        //     input.setAttribute(key, JSON.stringify(value));
+        // }
     }
     return input;
 }
+
+/**
+Example Form Schema 
+Properties:
+    type: basetype:subtype(optional) 
+        basetypes[string, number, integer, boolean, date, datetime, measurement],
+    label: The text for the label of the input,
+    default: The default value for the field,
+    tag|field: The tag name of the input,
+    description: Input Description Text,
+    set|options: Either a object (key:value) or an array ([value, value]) constraining the acceptable values allowed,
+    if-value: Object where keys represent the value that a field could be if it matches then the action value should apply value should apply
+    hidden: Should this input be hidden by default,
+    verification: If input requires a verification or validation add it here,
+    format: If input text should be formatted specify the format here,
+    attributes: If not covered in the properties above Custom attributes can be added using the attributes property
+
+Typed Properties:
+    number|integer|decimal|float: Each numeric type can include a min and max property
+
+
+{
+      "href": {
+        "type": "string:link",
+        "default": "#",
+        "field": "input-text",
+        "description": "Link destination: HTTP(S), mailto, tel, /path, or #anchor."
+      },
+      "text": {
+        "type": "string",
+        "default": "Learn more",
+        "field": "input-text",
+        "description": "Link text and accessible name, including when the label is hidden."
+      },
+      "label": {
+        "type": "boolean",
+        "default": true,
+        "field": "input-select",
+        "description": "Show the text label.",
+        "set": {
+          "No": false,
+          "Yes": true
+        }
+      },
+      "icon": {
+        "type": "boolean",
+        "default": true,
+        "field": "input-select",
+        "description": "Show the icon when an image is supplied.",
+        "set": {
+          "No": false,
+          "Yes": true
+        },
+        "if-value": {
+          "true": {
+            "action": "show",
+            "target": "icon-properties"
+          },
+          "false": {
+            "action": "hide",
+            "target": "icon-properties"
+          }
+        }
+      },
+      "icon-properties": {
+        "hidden": true,
+        "type": "fieldset",
+        "label": "Icon Detail",
+        "fields": {
+          "icon-src": {
+            "type": "url",
+            "default": null,
+            "field": {
+              "tag": "input-image",
+              "attributes": {
+                "view": "compact"
+              }
+            },
+            "description": "Image used as the decorative link icon."
+          },
+          "icon-position": {
+            "type": "string",
+            "default": "before",
+            "field": "input-select",
+            "description": "Where should the icon appear in relation to the text?",
+            "set": [
+              "before",
+              "after"
+            ]
+          },
+          "icon-width": {
+            "type": "integer",
+            "default": 40,
+            "field": "input-number",
+            "description": "Icon width in pixels.",
+            "min": 1,
+            "max": 512
+          },
+          "icon-height": {
+            "type": "integer",
+            "default": 40,
+            "field": "input-number",
+            "description": "Icon height in pixels.",
+            "min": 1,
+            "max": 512
+          },
+          "icon-gap": {
+            "type": "string:measurement",
+            "default": "0.5rem",
+            "field": "input-text",
+            "description": "Space between the icon and label."
+          }
+        }
+      },
+      "icon-src": {
+        "type": "url",
+        "default": null,
+        "field": {
+          "tag": "input-image",
+          "attributes": {
+            "view": "compact"
+          }
+        },
+        "description": "Image used as the decorative link icon."
+      },
+      "layout": {
+        "type": "string",
+        "default": "inline",
+        "field": "input-select",
+        "description": "Arrange the icon beside or above the label.",
+        "set": [
+          "inline",
+          "stacked"
+        ]
+      },
+      "icon-width": {
+        "type": "integer",
+        "default": 40,
+        "field": "input-number",
+        "description": "Icon width in pixels.",
+        "min": 1,
+        "max": 512
+      },
+      "icon-height": {
+        "type": "integer",
+        "default": 40,
+        "field": "input-number",
+        "description": "Icon height in pixels.",
+        "min": 1,
+        "max": 512
+      },
+      "gap": {
+        "type": "string:measurement",
+        "default": "0.5rem",
+        "field": "input-text",
+        "description": "Space between the icon and label."
+      },
+      "target": {
+        "type": "string",
+        "default": "_self",
+        "field": "input-select",
+        "description": "Open in the same tab or a new tab.",
+        "set": [
+          "_self",
+          "_blank"
+        ]
+      }
+
+**/
 
 export class FormBuilder extends EventTarget {
     title = "form";
     inputs = [];
     layout = [];
+
+    fromSchema(schema) {
+        const fragment = document.createDocumentFragment();
+        for (let name in schema) {
+            const data = schema[name];
+            if (!data.name) data.name = name;
+            fragment.appendChild(input(data));
+        }
+    }
 
     fromMap(formMap) {
         const form = document.createElement("form");
