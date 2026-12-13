@@ -683,16 +683,29 @@ class ScrollView extends Component.HTMLElement {
         this.scrollX = this.ref("scroll-x");
         this.scrollY = this.ref("scroll-y");
 
+        // var-save mirrors the scroll progress onto another element, for example
+        // document.documentElement with var-save="doc".
+        if (this.hasAttribute("var-save")) {
+            const selector = this.getAttribute("var-save");
+            this.varSave = selector === "doc" ? document.documentElement : document.querySelector(selector);
+            if (this.varSave) {
+                this.varSave.style.setProperty("--scroll-y-progress", 0);
+                this.varSave.style.setProperty("--scroll-x-progress", 0);
+            }
+        }
+
         this.scrollX.hook(({ value, percent }) => {
             this.xValue.value = value;
             this.dispatchEvent(new CustomEvent("scroll-x", { detail: { value, percent } }));
             this.ref("html").style.setProperty("--scroll-x-progress", percent);
+            if (this.varSave) this.varSave.style.setProperty("--scroll-x-progress", percent);
         });
 
         this.scrollY.hook(({ value, percent }) => {
             this.yValue.value = value;
             this.dispatchEvent(new CustomEvent("scroll-y", { detail: { value, percent } }));
             this.ref("html").style.setProperty("--scroll-y-progress", percent);
+            if (this.varSave) this.varSave.style.setProperty("--scroll-y-progress", percent);
         });
 
         this.addEventListener("scroll", this.onNativeScroll, { passive: true });
@@ -762,6 +775,10 @@ class ScrollView extends Component.HTMLElement {
         if (html) {
             html.style.setProperty("--scroll-x-progress", xPercent);
             html.style.setProperty("--scroll-y-progress", yPercent);
+        }
+        if (this.varSave) {
+            this.varSave.style.setProperty("--scroll-x-progress", xPercent);
+            this.varSave.style.setProperty("--scroll-y-progress", yPercent);
         }
         this.dispatchEvent(new CustomEvent("scroll-x", { detail: { value: x, percent: xPercent }, bubbles: true }));
         this.dispatchEvent(new CustomEvent("scroll-y", { detail: { value: y, percent: yPercent }, bubbles: true }));

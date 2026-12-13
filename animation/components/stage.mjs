@@ -174,10 +174,14 @@ class AnimationStage extends Component.HTMLElement {
 
     /**
      * Returns the current dimentions value.
+     * Returns null while the stage template is not rendered yet.
      * @returns {*} Current dimentions value.
      */
     get dimentions() {
-        const { width, height } = this.ref("html").getBoundingClientRect();
+        const html = this.ref("html");
+        if (!html || typeof html.getBoundingClientRect !== "function") return null;
+
+        const { width, height } = html.getBoundingClientRect();
         return { width, height };
     }
 
@@ -242,7 +246,7 @@ class AnimationStage extends Component.HTMLElement {
                 this._refreshPlacement({ y: value });
                 break;
             case "background":
-                this.ref("html").style.background = value;
+                if (this.ref("html")) this.ref("html").style.background = value;
                 break;
             case "debug":
                 AnimationComponentUtil.setDebug(this);
@@ -272,7 +276,7 @@ class AnimationStage extends Component.HTMLElement {
                 AnimationComponentUtil.setAnchor(this);
                 break;
             case "background":
-                this.ref("html").style.background = value;
+                if (this.ref("html")) this.ref("html").style.background = value;
                 break;
         }
     }
