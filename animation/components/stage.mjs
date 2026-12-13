@@ -569,6 +569,14 @@ class AnimationStage extends Component.HTMLElement {
      * @returns {*} Result of onCustomChildReady.
      */
     onCustomChildReady(child) {
+        this._registerAnimatorChild(child);
+    }
+
+    /**
+     * Adds an animating child to the stage and to the viewer that hosts it.
+     * @param {HTMLElement} child - Candidate animator child.
+     */
+    _registerAnimatorChild(child) {
         if (!child || !child.animate) return;
         this.animatorChildren.add(child);
 
@@ -645,6 +653,12 @@ class AnimationStage extends Component.HTMLElement {
         this.viewer.addEventListener("resize", this._viewerResizeHandler);
         this._refreshPlacement();
         this.classList.add("viewer-connected");
+        // Children that connected before this stage was upgraded never reached
+        // onCustomChildReady. Register them after this stage joins the timeline.
+        queueMicrotask(() => {
+            if (!this.viewer) return;
+            Array.from(this.children).forEach((child) => this._registerAnimatorChild(child));
+        });
         this.animatorChildren.forEach((child) => {
             if (child?.animate) this.viewer.onAssetAdded(child);
         });
