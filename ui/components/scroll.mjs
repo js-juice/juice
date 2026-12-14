@@ -378,6 +378,46 @@ class ScrollBar extends Component.HTMLElement {
         window.removeEventListener("pointerup", this.onHandleUp);
     }
 
+    /**
+     * Writes the current scroll value to the content, the handle and the hooks.
+     */
+    applyScroll() {
+        const { current, target } = this.scroll;
+        const maxContentOffset = Math.max(0, this.maxContentOffset || 0);
+        const maxOffset = Math.max(0, this.maxOffset || 0);
+
+        current.percent = maxContentOffset > 0 ? current.value / maxContentOffset : 0;
+        target.percent = maxContentOffset > 0 ? target.value / maxContentOffset : 0;
+
+        if (this.axis === "x") {
+            this.content.style.transform = `translate3d(-${current.value}px, 0, 0)`;
+        } else {
+            this.content.style.transform = `translate3d(0, -${current.value}px, 0)`;
+        }
+
+        this.offset = current.percent * maxOffset;
+        if (this.axis === "x") {
+            this.handle.style.left = `${this.offset}px`;
+        } else {
+            this.handle.style.top = `${this.offset}px`;
+        }
+
+        if (this.hooks.length > 0) {
+            for (let i = 0; i < this.hooks.length; i++) {
+                this.hooks[i](current);
+            }
+        }
+    }
+
+    /**
+     * Stops the smoothing loop where it is, so a drag can take over.
+     */
+    stop() {
+        this.scrolling = false;
+        this.scroll.target.value = this.scroll.current.value;
+        this.scroll.target.percent = this.scroll.current.percent;
+    }
+
     smoothScroll() {
         if (this.scrolling) return;
         this.scrolling = true;
@@ -385,7 +425,6 @@ class ScrollBar extends Component.HTMLElement {
         const scrollAnimation = () => {
             const { current, target } = this.scroll;
             const maxContentOffset = Math.max(0, this.maxContentOffset || 0);
-            const maxOffset = Math.max(0, this.maxOffset || 0);
             const ease = Math.min(0.22, Math.max(0.1, this.scrollSpeed * 6));
 
             target.value = Math.max(0, Math.min(maxContentOffset, target.value || 0));
@@ -397,27 +436,7 @@ class ScrollBar extends Component.HTMLElement {
                 current.value = current.value + delta * ease;
             }
 
-            current.percent = maxContentOffset > 0 ? current.value / maxContentOffset : 0;
-            target.percent = maxContentOffset > 0 ? target.value / maxContentOffset : 0;
-
-            if (this.axis === "x") {
-                this.content.style.transform = `translate3d(-${current.value}px, 0, 0)`;
-            } else {
-                this.content.style.transform = `translate3d(0, -${current.value}px, 0)`;
-            }
-
-            this.offset = current.percent * maxOffset;
-            if (this.axis === "x") {
-                this.handle.style.left = `${this.offset}px`;
-            } else {
-                this.handle.style.top = `${this.offset}px`;
-            }
-
-            if (this.hooks.length > 0) {
-                for (let i = 0; i < this.hooks.length; i++) {
-                    this.hooks[i](current);
-                }
-            }
+            this.applyScroll();
 
             if (Math.abs(target.value - current.value) > 0.25) {
                 requestAnimationFrame(scrollAnimation);
@@ -617,11 +636,16 @@ class ScrollView extends Component.HTMLElement {
 
     target = {};
 
+    touch = null;
+
     constructor() {
         super();
         this.xValue = new AnimationValue(0);
         this.yValue = new AnimationValue(0);
         this.onNativeScroll = this.onNativeScroll.bind(this);
+        this.onTouchStart = this.onTouchStart.bind(this);
+        this.onTouchMove = this.onTouchMove.bind(this);
+        this.onTouchEnd = this.onTouchEnd.bind(this);
     }
 
     stateData = {
@@ -662,6 +686,80 @@ class ScrollView extends Component.HTMLElement {
     usesNativeScroll() {
         return this.hasAttribute("native") || this.mode === "native" || this.getAttribute("mode") === "native";
     }
+
+    /**
+     * Touch has no wheel event, and a fixed layer can sit above the content.
+     * So the custom mode follows the finger on its own.
+     */
+    onTouchStart(event) {
+        if (this.usesNativeScroll() || event.touches.length !== 1) return;
+        const target = event.target;
+        if (!target || typeof target.closest !== "function") return;
+        if (target.closest("input, textarea, select, option, [contenteditable], [data-native-scroll]")) return;
+        if (window.getComputedStyle(target).touchAction === "none") return;
+
+        const bar = this.scrollY;
+        if (!bar?.content) return;
+
+        bar.refreshMeasurements();
+        if (Math.max(0, bar.maxContentOffset || 0) <= 0) return;
+
+        const point = event.touches[0];
+        this.touch = {
+            startX: point.clientX,
+            startY: point.clientY,
+            startValue: bar.scroll.current.value,
+            lastY: point.clientY,
+            lastTime: performance.now(),
+            velocity: 0
+        };
+        bar.stop();
+    }
+
+    onTouchMove(event) {
+        if (!this.touch || this.usesNativeScroll() || event.touches.length !== 1) return;
+
+        const bar = this.scrollY;
+        if (!bar?.content) return;
+
+        const point = event.touches[0];
+        const deltaY = this.touch.startY - point.clientY;
+        const deltaX = this.touch.startX - point.clientX;
+        if (Math.abs(deltaY) < 3 && Math.abs(deltaX) > Math.abs(deltaY)) return;
+
+        const maxContentOffset = Math.max(0, bar.maxContentOffset || 0);
+        const value = Math.max(0, Math.min(maxContentOffset, this.touch.startValue + deltaY));
+        const now = performance.now();
+        const elapsed = Math.max(1, now - this.touch.lastTime);
+
+        this.touch.velocity = (this.touch.lastY - point.clientY) / elapsed;
+        this.touch.lastY = point.clientY;
+        this.touch.lastTime = now;
+
+        bar.scroll.current.value = value;
+        bar.scroll.target.value = value;
+        bar.applyScroll();
+
+        if (event.cancelable) event.preventDefault();
+    }
+
+    onTouchEnd() {
+        if (!this.touch) return;
+        const { velocity } = this.touch;
+        this.touch = null;
+
+        const bar = this.scrollY;
+        if (!bar?.content) return;
+
+        const maxContentOffset = Math.max(0, bar.maxContentOffset || 0);
+        const glide = Math.max(-1200, Math.min(1200, velocity * 120));
+        if (Math.abs(glide) < 16) return;
+
+        bar.scroll.target.value = Math.max(0, Math.min(maxContentOffset, bar.scroll.current.value + glide));
+        bar.smoothScroll();
+    }
+
+
 
     activateAxis(axis) {
         if (this.usesNativeScroll()) return;
@@ -709,6 +807,10 @@ class ScrollView extends Component.HTMLElement {
         });
 
         this.addEventListener("scroll", this.onNativeScroll, { passive: true });
+        window.addEventListener("touchstart", this.onTouchStart, { passive: true });
+        window.addEventListener("touchmove", this.onTouchMove, { passive: false });
+        window.addEventListener("touchend", this.onTouchEnd, { passive: true });
+        window.addEventListener("touchcancel", this.onTouchEnd, { passive: true });
 
         if (this.hasAttribute("lock")) {
             this.lock = this.getAttribute("lock");
@@ -751,6 +853,10 @@ class ScrollView extends Component.HTMLElement {
 
     onDisconnect() {
         this.removeEventListener("scroll", this.onNativeScroll);
+        window.removeEventListener("touchstart", this.onTouchStart);
+        window.removeEventListener("touchmove", this.onTouchMove);
+        window.removeEventListener("touchend", this.onTouchEnd);
+        window.removeEventListener("touchcancel", this.onTouchEnd);
     }
 
     onNativeScroll() {
