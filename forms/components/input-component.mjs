@@ -391,6 +391,8 @@ function uniqueId(prefix) {
 const BASE_OBSERVED_ATTRS = [
     "label",
     "show-requirement",
+    "show-required",
+    "show-optional",
     "description",
     "example",
     "name",
@@ -1187,6 +1189,8 @@ class InputComponent extends HTMLElement {
         const affectsFeedback =
             name === "label" ||
             name === "show-requirement" ||
+            name === "show-required" ||
+            name === "show-optional" ||
             name === "description" ||
             name === "example" ||
             name === "format";
@@ -1205,6 +1209,7 @@ class InputComponent extends HTMLElement {
         }
         if (affectsFeedback) {
             this._renderWireframe();
+            this._renderLabel();
         }
 
         this._syncSingleAttribute(name);
@@ -1539,8 +1544,10 @@ class InputComponent extends HTMLElement {
     _getEffectiveLayout() {
         const base = this._initialLayout || this._layout || "label:input";
         const settings = resolveInputSettings(this);
+        const presetDescription =
+            this.constructor.usePresetDescription === false ? "" : settings.metadata.description;
         const hasDescription = Boolean(
-            (this.getAttribute("description") || settings.metadata.description || "").trim()
+            (this.getAttribute("description") || presetDescription || "").trim()
         );
         const hasFieldFeedback =
             this.hasValidation ||
@@ -1754,12 +1761,16 @@ class InputComponent extends HTMLElement {
             this._dom.labelText.textContent = labelText;
             // Always append so the text follows any nested controls (radio/checkbox layouts).
             this._dom.label.appendChild(this._dom.labelText);
-            if (this._showsRequirementLabel()) {
+            const isRequired = this._isRequiredField();
+            const showRequirement =
+                this._showsRequirementLabel() &&
+                (isRequired ? this._showsRequiredLabel() : this._showsOptionalLabel());
+            if (showRequirement) {
                 if (!this._dom.labelRequirement) {
                     this._dom.labelRequirement = document.createElement("span");
                     this._dom.labelRequirement.className = "label-requirement";
                 }
-                this._dom.labelRequirement.textContent = this._isRequiredField() ? "Required" : "Optional";
+                this._dom.labelRequirement.textContent = isRequired ? "Required" : "Optional";
                 this._dom.label.appendChild(this._dom.labelRequirement);
             } else if (this._dom.labelRequirement && this._dom.labelRequirement.parentNode) {
                 this._dom.labelRequirement.parentNode.removeChild(this._dom.labelRequirement);
@@ -1778,6 +1789,19 @@ class InputComponent extends HTMLElement {
 
     _showsRequirementLabel() {
         return this.getAttribute("show-requirement") !== "false";
+    }
+
+    _showsRequiredLabel() {
+        const attribute = this.getAttribute("show-required");
+        if (attribute !== null) return attribute !== "false";
+        const configured = getJuiceConfig("forms.showRequiredLabel");
+        return configured === undefined ? true : Boolean(configured);
+    }
+
+    _showsOptionalLabel() {
+        const attribute = this.getAttribute("show-optional");
+        if (attribute !== null) return attribute !== "false";
+        return Boolean(getJuiceConfig("forms.showOptionalLabel"));
     }
 
     _isRequiredField() {
@@ -2059,7 +2083,9 @@ class InputComponent extends HTMLElement {
         const settings = resolveInputSettings(this);
         const fieldLabel = (this.getAttribute("label") || "").trim();
         this._dom.feedbackHeadingLabel.textContent = fieldLabel;
-        const description = (this.getAttribute("description") || settings.metadata.description || "").trim();
+        const presetDescription =
+            this.constructor.usePresetDescription === false ? "" : settings.metadata.description;
+        const description = (this.getAttribute("description") || presetDescription || "").trim();
         this._dom.description.textContent = description;
         const example = (this.getAttribute("example") || settings.metadata.example || "").trim();
         this._dom.example.textContent = example ? `(ex. ${example})` : "";

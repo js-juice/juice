@@ -2,17 +2,32 @@ import layoutDefaults from "./presets/layout.mjs";
 import formatDefaults from "./presets/format.mjs";
 import validationDefaults from "./presets/validation.mjs";
 
+const bodyStyle = getComputedStyle(document.body);
+// The theme font is applied after this module loads, so fall back to its default stack.
+const formsFontFamily =
+    bodyStyle.getPropertyValue("--form-font-family").trim() ||
+    "system-ui, Segoe UI, Roboto, Arial, sans-serif";
+
 const input = document.createElement("input");
 input.type = "text";
-// Measure intrinsic control height without participating in a flex/grid page layout.
-input.style.visibility = "hidden";
-input.style.pointerEvents = "none";
+// Measure the text line height in the forms font without layout chrome.
 input.tabIndex = -1;
 input.setAttribute("aria-hidden", "true");
+Object.assign(input.style, {
+    position: "absolute",
+    visibility: "hidden",
+    pointerEvents: "none",
+    margin: "0",
+    padding: "0",
+    border: "0",
+    font: "inherit",
+    fontFamily: formsFontFamily
+});
 
 document.body.appendChild(input);
-const inputHeight = getComputedStyle(input).height;
+const measuredHeight = input.getBoundingClientRect().height;
 input.remove();
+const inputHeight = Number.isFinite(measuredHeight) && measuredHeight > 0 ? `${measuredHeight}px` : "1.2em";
 
 const formsConfig = {
     layout: layoutDefaults.layout,
@@ -37,6 +52,9 @@ const formsConfig = {
             presets: {}
         }
     },
+    // Show the "Required" and "Optional" tags after labels. Per-input attributes override these.
+    showRequiredLabel: true,
+    showOptionalLabel: false,
     // Set to another CSS URL to replace the default theme, or false to load none.
     stylesheet: new URL("./styles.css", import.meta.url).href,
     // Small runtime overrides; static defaults belong in styles.css.
