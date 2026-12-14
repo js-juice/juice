@@ -6,7 +6,7 @@
 
 import Easing from "./easing.mjs";
 import EventEmitter from "../core/event/emitter.mjs";
-import { change } from "../core/Util/Object.mjs";
+
 
 const root = typeof globalThis !== "undefined" ? globalThis : {};
 const raf =
@@ -59,6 +59,7 @@ export default class Tween extends EventEmitter {
         this.startTime = null;
         this.animationFrameId = null;
         this.running = false;
+        this.repeat = false;
         this.value = {
             start: startValue,
             end: endValue,
@@ -111,6 +112,16 @@ export default class Tween extends EventEmitter {
     }
 
     /**
+     * Repeats the tween from the start when it reaches the end.
+     * @param {boolean} enabled - Whether to loop
+     * @returns {Tween} This instance for chaining
+     */
+    loop(enabled = true) {
+        this.repeat = Boolean(enabled);
+        return this;
+    }
+
+    /**
      * Registers completion callback.
      * @param {Function} fn - Callback when animation completes
      * @returns {Tween} This instance for chaining
@@ -142,7 +153,14 @@ export default class Tween extends EventEmitter {
             this.animationFrameId = raf(this._update);
         } else {
             if (this.callbacks.complete) this.callbacks.complete();
-            this.stop();
+            if (this.repeat && this.duration > 0) {
+                this.time.start = nowMS();
+                this.time.current = 0;
+                this.time.last = 0;
+                this.animationFrameId = raf(this._update);
+            } else {
+                this.stop();
+            }
         }
     }
 
@@ -160,38 +178,86 @@ export default class Tween extends EventEmitter {
 }
 
 /**
- * Tweens multiple object properties simultaneously.
+ * Tweens multiple properties at once with one update callback.
+ * Each property can have its own from, to, duration, easing and loop.
  * @class TweenObject
  * @extends EventEmitter
- * @param {Object} startValue - Object with initial property values
- * @param {Object} endValue - Object with target property values
- * @param {number} duration - Animation duration
- * @param {Function} [easingFunction=Easing.linear] - Easing function
+ * @param {Object} properties - Map of property name to a target number or an options object
+ * @example
+ * new TweenObject({
+ *   x: { from: 0, to: 300, duration: 900, easing: "easeOutCubic" },
+ *   y: { from: 0, to: -90, duration: 1250, easing: "easeInOutSine" }
+ * }).update((values) => render(values)).start();
  */
-class TweenObject extends EventEmitter {
-    /**
-     * Initializes class state and runtime dependencies.
-     * @param {*} startValue - Parameter value.
-     * @param {*} endValue - Parameter value.
-     * @param {*} duration - Parameter value.
-     * @param {*} easingFunction - Parameter value.
-     * @returns {*} Result of constructor.
-     */
-    constructor(startValue, endValue, duration, easingFunction = Easing.linear) {
+export class TweenObject extends EventEmitter {
+    constructor(properties = {}) {
         super();
-        this.tweens = [];
-        const diff = change(startValue, endValue);
-        for (const key in diff) {
-            this.tweens.push(new Tween(diff[key][0], diff[key][1], duration, easingFunction));
+        this.values = {};
+        this.progress = {};
+        this.tweens = {};
+        this.onUpdate = null;
+        this.onComplete = null;
+        this.completed = false;
+
+        for (const [key, raw] of Object.entries(properties)) {
+            const options = typeof raw === "number" ? { to: raw } : raw || {};
+            const from = Number(options.from ?? 0);
+            const to = Number(options.to ?? 0);
+
+            this.values[key] = from;
+            this.progress[key] = 0;
+            this.tweens[key] = new Tween(from, to, options.duration, options.easing)
+                .loop(Boolean(options.loop))
+                .update((value, progress) => {
+                    this.values[key] = value;
+                    this.progress[key] = progress;
+                    this.handleUpdate();
+                })
+                .complete(() => queueMicrotask(() => this.handleComplete()));
         }
     }
 
-    /**
-     * Executes start.
-     * @returns {*} Result of start.
-     */
+    handleUpdate() {
+        if (this.onUpdate) this.onUpdate({ ...this.values }, this.overallProgress());
+        this.emit("update", this.values);
+    }
+
+    handleComplete() {
+        if (this.completed) return;
+        if (Object.values(this.tweens).some((tween) => tween.running)) return;
+        this.completed = true;
+        if (this.onComplete) this.onComplete({ ...this.values });
+        this.emit("complete", this.values);
+    }
+
+    overallProgress() {
+        const values = Object.values(this.progress);
+        return values.length ? Math.max(...values) : 0;
+    }
+
+    update(fn) {
+        this.onUpdate = fn;
+        return this;
+    }
+
+    complete(fn) {
+        this.onComplete = fn;
+        return this;
+    }
+
+    loop(enabled = true) {
+        Object.values(this.tweens).forEach((tween) => tween.loop(enabled));
+        return this;
+    }
+
     start() {
-        this.tweens.forEach((tween) => tween.start());
+        Object.values(this.tweens).forEach((tween) => tween.start());
+        return this;
+    }
+
+    stop() {
+        Object.values(this.tweens).forEach((tween) => tween.stop());
+        return this;
     }
 }
 /*
