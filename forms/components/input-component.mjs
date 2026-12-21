@@ -551,9 +551,7 @@ const BASE_STYLES = {
     },
     ".native-wrapper input": {
         position: "relative",
-        width: "100%",
-        height: "var(--input-height)",
-        textIndent: "var(--input-text-indent, 0px)"
+        width: "100%"
     },
     "input.native": {
         display: "block",
@@ -563,11 +561,12 @@ const BASE_STYLES = {
         border: 0,
         outline: 0,
         padding: 0,
-        margin: 0,
-        fontSize: "inherit"
+        margin: 0
     },
     "input.native, textarea.native": {
-        color: "var(--input-color, #293241)"
+        color: "var(--input-color, #293241)",
+        fontSize: "var( --input-font-size, var(--form-font-size, inherit ) )",
+        paddingLeft: "var(--input-text-indent, 0px)"
     },
     "input.native:-webkit-autofill, textarea.native:-webkit-autofill": {
         WebkitBoxShadow: "0 0 0 1000px var(--input-state-bgcolor, var(--input-prefill-bgcolor, #e8f0fe)) inset"
@@ -1029,7 +1028,7 @@ class InputComponent extends HTMLElement {
             native.style.removeProperty("width");
             return;
         }
-        native.style.width = `min(100%, calc(${maxChars}ch + 1.5em))`;
+        native.style.width = `calc(${maxChars}ch + 1.5em)`;
         native.style.maxWidth = "100%";
     }
 

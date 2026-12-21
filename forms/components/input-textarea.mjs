@@ -73,10 +73,6 @@ class InputTextarea extends InputComponent {
                 textIndent: "var(--input-textarea-indent, 0px)",
                 fontSize: "1em",
                 lineHeight: "1.5",
-                paddingTop: "0.2rem",
-                paddingBottom: "0.2rem",
-                paddingLeft: "0.5rem",
-                paddingRight: "0.5rem",
                 fontFamily: "inherit",
                 resize: "none"
             }
@@ -108,7 +104,6 @@ class InputTextarea extends InputComponent {
         textarea.rows = 1;
         return textarea;
     }
-
 }
 
 customElements.define("input-textarea", InputTextarea);

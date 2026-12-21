@@ -33,6 +33,9 @@ function chartDebugLog(message, detail = null) {
     console.log(`[JUICE CHART] ${message}`);
 }
 
+// @preview <juice-chart style="height:260px" data='[{"month":"Jan","sales":12},{"month":"Feb","sales":18},{"month":"Mar","sales":9},{"month":"Apr","sales":24},{"month":"May","sales":15},{"month":"Jun","sales":21}]' chartconfig='{"type":"bar","xKey":"month","yKey":"sales","series":{"sales":{"color":"#2d6cff"}}}'></juice-chart>
+// @preview-height 320px
+
 class ChartComponent extends Component.HTMLElement {
     static tag = "juice-chart";
 
@@ -69,16 +72,27 @@ class ChartComponent extends Component.HTMLElement {
         return [
             {
                 ":host": {
-                    display: "block",
+                    display: "flex",
+                    flexDirection: "column",
                     width: "100%",
                     height: "100%",
                     minHeight: "260px",
                     position: "relative"
                 },
+                ".component--html": {
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: "1 1 auto",
+                    minHeight: "0",
+                    height: "auto"
+                },
                 "#grid": {
-                    display: "block",
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: "1 1 auto",
                     width: "100%",
-                    height: "100%"
+                    height: "auto",
+                    minHeight: "0"
                 }
             }
         ];

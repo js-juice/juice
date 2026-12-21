@@ -43,6 +43,9 @@ function gridDebugLog(message, detail = null) {
     console.log(`[JUICE GRID] ${message}`);
 }
 
+// @preview-path ../../previews/chart-grid.html
+// @preview-height 320px
+
 class ChartGridComponent extends Component.HTMLElement {
     static tag = "chart-grid";
 
@@ -66,7 +69,8 @@ class ChartGridComponent extends Component.HTMLElement {
         return [
             {
                 ":host": {
-                    display: "block",
+                    display: "flex",
+                    flexDirection: "column",
                     width: "100%",
                     height: "100%",
                     minHeight: "220px",
@@ -80,9 +84,18 @@ class ChartGridComponent extends Component.HTMLElement {
                     "--chart-grid-y-axis-width": "56px",
                     "--chart-grid-x-axis-height": "28px"
                 },
+                ".component--html": {
+                    display: "flex",
+                    flexDirection: "column",
+                    flex: "1 1 auto",
+                    minHeight: "0",
+                    height: "auto"
+                },
                 ".chart-grid": {
                     width: "100%",
-                    height: "100%",
+                    height: "auto",
+                    flex: "1 1 auto",
+                    minHeight: "0",
                     display: "grid",
                     gridTemplateColumns: "var(--chart-grid-y-axis-width) 1fr",
                     gridTemplateRows: "1fr var(--chart-grid-x-axis-height)",

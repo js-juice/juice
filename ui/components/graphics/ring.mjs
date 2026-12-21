@@ -1,5 +1,7 @@
 import Component from "../../component.mjs";
 
+// @preview <ui-progress-ring complete="0.65" size="56" stroke="5"></ui-progress-ring>
+
 // SVG ring adapted from Maldelo's m-ring; progress is normalized to 0..1.
 export class ProgressRing extends Component.HTMLElement {
     static tag = "ui-progress-ring";

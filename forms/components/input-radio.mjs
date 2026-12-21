@@ -9,9 +9,6 @@
  * - Enforces same-name mutual exclusion through sibling synchronization.
  * - Supports custom selected-state colors via CSS-variable-backed attributes.
  *
- * Example:
- * `<input-radio name="theme" value="dark" label="Dark" checked></input-radio>`
- *
  * Attribute Reference:
  * - `name`: Radio group name used for exclusive selection.
  * - `value`: Submitted value when selected.
@@ -30,6 +27,9 @@
  * Part Names:
  * - `input-wrapper` (inherited from InputComponent).
  * AUTODOC:END
+ */
+/**
+ * @preview <input-radio name="theme" value="dark" label="Dark" checked></input-radio> <input-radio name="theme" value="mid" label="Mid"></input-radio> <input-radio name="theme" value="light" label="Light" ></input-radio>
  */
 
 import InputComponent from "./input-component.mjs";

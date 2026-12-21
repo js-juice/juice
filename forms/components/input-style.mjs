@@ -1,8 +1,15 @@
+/**
+ * @preview-height 900px
+ */
+
 import InputComponent from "./input-component.mjs";
 import { CSS_PROPERTY_SECTIONS as SECTIONS } from "../../styles/property-list.mjs";
 
 function escapeHtml(value) {
-    return String(value).replace(/[&<>"]/g, (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]);
+    return String(value).replace(
+        /[&<>"]/g,
+        (character) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]
+    );
 }
 
 function fieldHtml([property, label, type, optionsOrPlaceholder = "", min = "", max = "", step = ""]) {
@@ -25,14 +32,20 @@ function sectionHtml(section, index) {
 function normalizeStyleObject(value) {
     if (!value) return {};
     if (typeof value === "string") {
-        try { value = JSON.parse(value); } catch (_) { return {}; }
+        try {
+            value = JSON.parse(value);
+        } catch (_) {
+            return {};
+        }
     }
     if (!value || typeof value !== "object" || Array.isArray(value)) return {};
 
     const probe = document.createElement("div");
     const normalized = {};
     Object.entries(value).forEach(([property, rawValue]) => {
-        const name = String(property).trim().replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+        const name = String(property)
+            .trim()
+            .replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
         const styleValue = rawValue == null ? "" : String(rawValue).trim();
         if (!name || !styleValue || name.startsWith("--") || !CSS.supports(name, styleValue)) return;
         probe.style.setProperty(name, styleValue);
@@ -65,15 +78,49 @@ class InputStyleComponent extends InputComponent {
             ".style-editor": { display: "grid", gap: "0.75rem" },
             ".toolbar": { display: "flex", flexWrap: "wrap", gap: "0.5rem", alignItems: "center" },
             ":host([object-only]) .toolbar": { display: "none" },
-            ".toolbar button": { padding: "0.5rem 0.75rem", border: "1px solid var(--color-border, #ccc)", borderRadius: "4px", background: "var(--color-surface, #fff)", cursor: "pointer" },
-            ".section": { border: "1px solid var(--color-border, #ccc)", borderRadius: "6px", background: "var(--color-surface, #fff)" },
+            ".toolbar button": {
+                padding: "0.5rem 0.75rem",
+                border: "1px solid var(--color-border, #ccc)",
+                borderRadius: "4px",
+                background: "var(--color-surface, #fff)",
+                cursor: "pointer"
+            },
+            ".section": {
+                border: "1px solid var(--color-border, #ccc)",
+                borderRadius: "6px",
+                background: "var(--color-surface, #fff)"
+            },
             ".section summary": { padding: "0.75rem", fontWeight: "700", cursor: "pointer" },
-            ".fields": { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: "0.75rem", padding: "0 0.75rem 0.75rem" },
+            ".fields": {
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
+                gap: "0.75rem",
+                padding: "0 0.75rem 0.75rem"
+            },
             ".field": { display: "grid", gap: "0.3rem", color: "var(--form-label-color, #333)", fontSize: "0.8rem" },
-            ".field input, .field select": { boxSizing: "border-box", width: "100%", minHeight: "38px", padding: "0.45rem 0.55rem", border: "1px solid var(--color-border, #bbb)", borderRadius: "4px", color: "inherit", background: "var(--color-input-background, #fff)", font: "inherit" },
+            ".field input, .field select": {
+                boxSizing: "border-box",
+                width: "100%",
+                minHeight: "38px",
+                padding: "0.45rem 0.55rem",
+                border: "1px solid var(--color-border, #bbb)",
+                borderRadius: "4px",
+                color: "inherit",
+                background: "var(--color-input-background, #fff)",
+                font: "inherit"
+            },
             ".color-control": { display: "grid", gridTemplateColumns: "42px 1fr", gap: "0.4rem" },
             ".color-control input[type='color']": { padding: "2px" },
-            ".output": { width: "100%", minHeight: "90px", boxSizing: "border-box", padding: "0.65rem", border: "1px solid var(--color-border, #bbb)", borderRadius: "4px", fontFamily: "monospace", resize: "vertical" }
+            ".output": {
+                width: "100%",
+                minHeight: "90px",
+                boxSizing: "border-box",
+                padding: "0.65rem",
+                border: "1px solid var(--color-border, #bbb)",
+                borderRadius: "4px",
+                fontFamily: "monospace",
+                resize: "vertical"
+            }
         };
     }
 
@@ -133,7 +180,9 @@ class InputStyleComponent extends InputComponent {
     }
 
     get cssText() {
-        return Object.entries(this.styleObject).map(([property, value]) => `${property}: ${value};`).join(" ");
+        return Object.entries(this.styleObject)
+            .map(([property, value]) => `${property}: ${value};`)
+            .join(" ");
     }
 
     applyTo(target = this.targetElement) {
@@ -176,7 +225,11 @@ class InputStyleComponent extends InputComponent {
             if (text) text.value = event.target.value;
         }
         if (event.target === this._output) {
-            try { this.styleObject = JSON.parse(this._output.value || "{}"); } catch (_) { return; }
+            try {
+                this.styleObject = JSON.parse(this._output.value || "{}");
+            } catch (_) {
+                return;
+            }
             return;
         }
         if (!event.target.matches("[data-style-property], [data-color-picker]")) return;

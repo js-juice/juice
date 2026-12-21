@@ -1,22 +1,36 @@
 import Component from "../../component.mjs";
 
+// @preview <media-list style="width:160px;height:120px;display:block"><img slot="img" src="/vendor/juice/ui/components/media/assets/default.svg" alt="Preview" style="display:block;width:100%;height:120px;object-fit:contain"></media-list>
+
 class MediaList extends Component.HTMLElement {
     static tag = "media-list";
 
     media = [];
 
-    static get config() {
-        return {
-            properties: {}
-        };
+    static config = {
+        properties: {}
+    };
+
+    static get style() {
+        return [
+            {
+                ":host": {
+                    display: "block"
+                },
+                ".media-list-wrapper": {
+                    position: "relative",
+                    display: "block",
+                    width: "100%",
+                    height: "100%"
+                }
+            }
+        ];
     }
 
     static html() {
         return `
-            <div class="media-list-wrapper">    
-            <noscript class="img">
-                <slot name="img"></slot>
-            </noscript>
+            <div class="media-list-wrapper">
+                <slot id="img-slot" name="img"></slot>
             </div>
         `;
     }
@@ -43,7 +57,6 @@ class MediaList extends Component.HTMLElement {
                     }
                     break;
                 case "img":
-                    this.ref("img-slot").appendChild(child);
                     break;
                 case "media-item":
                     this.media.push(child);
@@ -54,3 +67,9 @@ class MediaList extends Component.HTMLElement {
         });
     }
 }
+
+if (typeof customElements !== "undefined" && !customElements.get(MediaList.tag)) {
+    customElements.define(MediaList.tag, MediaList);
+}
+
+export default MediaList;

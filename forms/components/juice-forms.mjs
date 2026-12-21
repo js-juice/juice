@@ -247,6 +247,7 @@ class JuiceFormsElement extends HTMLElement {
         style.textContent = `
 juice-forms {
     display: block;
+    width: 100%;
 }
 
 juice-forms > form.${INTERNAL_FORM_CLASS} {

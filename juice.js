@@ -128,6 +128,16 @@ class Juice {
         );
     }
 
+    async manifest() {
+        console.log(this.config.paths.root);
+        return await fetch(this.config.paths.root + "/config/manifest.json")
+            .then((res) => res.json())
+            .catch((err) => {
+                console.error("Error loading JSON data:", err);
+                return {};
+            });
+    }
+
     dev() {
         this.import("core", "Dev/Log.mjs");
     }

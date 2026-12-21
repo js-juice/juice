@@ -1,5 +1,7 @@
 import Component from "../../component.mjs";
 
+// @preview <ui-joystick value='{"x":0.5,"y":0.5}' style="width:160px;height:160px"></ui-joystick>
+
 class JoyStickComponent extends Component.HTMLElement {
     static tag = "ui-joystick";
 

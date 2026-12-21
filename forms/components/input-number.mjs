@@ -10,7 +10,7 @@
  * - Optional units suffix rendered in the control chrome.
  *
  * Example:
- * `<input-number label="Speed" min="0" max="240" step="0.5" decimals="1" units="km/h"></input-number>`
+ * `<input-number inline label="Speed" min="0" max="240" maxlength="5" step="0.5" decimals="1" units="km/h"></input-number>`
  *
  * Attribute Reference:
  * - `step`: Increment/decrement amount for steppers and keyboard changes.
@@ -69,8 +69,17 @@ class InputNumber extends InputComponent {
             ".native-wrapper": {
                 marginLeft: "0.5rem"
             },
+            ":host([inline]) .input-wrapper": {
+                width: "fit-content",
+                maxWidth: "100%"
+            },
+            ":host([inline]) .native-wrapper": {
+                width: "auto",
+                flex: "0 1 auto"
+            },
             ".units": {
-                lineHeight: "var(--input-height)",
+                lineHeight: "var(--input-height, 30px)",
+                padding: "var(--input-padding, 0)",
                 whiteSpace: "nowrap",
                 textOverflow: "ellipsis"
             },
@@ -84,7 +93,7 @@ class InputNumber extends InputComponent {
                 position: "relative",
                 right: "0",
                 top: "0",
-                height: `calc(var(--input-height) + var(--input-padding) + var(--input-padding))`,
+                height: `var(--input-control-size, 100%)`,
                 borderRight: "1px solid #cccccc"
             },
             ".stepers .step": {
@@ -128,8 +137,8 @@ class InputNumber extends InputComponent {
                 clipPath: "polygon(0 0,0 var(--s),50% 100%,100% var(--s),100% 0,50% calc(100% - var(--s)))"
             },
             ":host([label-placement='before:native']) label": {
-                height: "var(--input-height)",
-                lineHeight: "var(--input-height)",
+                height: "calc( var(--input-height, 30px) + var(--input-padding, 0px) + var(--input-padding, 0px))",
+                lineHeight: "calc( var(--input-height, 30px) + var(--input-padding, 0px) + var(--input-padding, 0px))",
                 padding: "0 0.5rem",
                 borderRight: "1px solid var(--input-border-color, #c8c8c8)"
             },

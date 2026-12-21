@@ -2,6 +2,8 @@ import Component from "../../component.mjs";
 import { getJuiceConfig } from "../../../config/juice-config.mjs";
 import { Notification } from "./notification.mjs";
 
+// @preview <ui-notifier position="bottom-left" style="position:relative;left:auto;bottom:auto;display:inline-block"><ui-notification status="info" title="Saved" content="Your changes were saved."></ui-notification></ui-notifier>
+
 export class Notifier extends Component.HTMLElement {
     static tag = "ui-notifier";
     static config = { properties: {

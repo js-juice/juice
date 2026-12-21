@@ -1,7 +1,16 @@
 /**
  * AUTODOC:START
  * Component: <input-position>
+ * Class: InputPosition
  * Overview: Draggable 2D position marker that emits pointer coordinates while owning its marker visuals.
+ *
+ * Features:
+ * - Absolute marker overlay positioned with percentage `x` and `y` attributes.
+ * - Pointer drag updates the marker position within its containing block.
+ * - Emits `position-drag` while dragging for parent-driven coordinate mapping.
+ *
+ * Example:
+ * `<input-position active x="50" y="50" aria-label="Drag to position"></input-position>`
  *
  * Attribute Reference:
  * - `x`, `y`: Current position percentages.
@@ -14,6 +23,12 @@
  */
 
 const clamp = (value, min = 0, max = 100) => Math.min(max, Math.max(min, value));
+
+function positionValue(value, fallback = 50) {
+    if (value === null || value === undefined || String(value).trim() === "") return fallback;
+    const number = Number(value);
+    return Number.isFinite(number) ? clamp(number) : fallback;
+}
 
 class InputPosition extends HTMLElement {
     static tag = "input-position";
@@ -92,39 +107,68 @@ class InputPosition extends HTMLElement {
         this._syncLabel();
     }
 
-    attributeChangedCallback() {
-        this._syncPosition();
-        this._syncLabel();
+    attributeChangedCallback(name, oldValue, newValue) {
+        if (oldValue === newValue) return;
+        if (name === "x" || name === "y") this._syncPosition();
+        if (name === "aria-label") this._syncLabel();
     }
 
     get x() {
-        return Number(this.getAttribute("x") || 50);
+        return positionValue(this.getAttribute("x"), 50);
     }
 
     set x(value) {
-        this.setAttribute("x", String(clamp(Number(value) || 0)));
+        this.setAttribute("x", String(positionValue(value, 0)));
     }
 
     get y() {
-        return Number(this.getAttribute("y") || 50);
+        return positionValue(this.getAttribute("y"), 50);
     }
 
     set y(value) {
-        this.setAttribute("y", String(clamp(Number(value) || 0)));
+        this.setAttribute("y", String(positionValue(value, 0)));
+    }
+
+    _getBounds() {
+        const parent = this.offsetParent;
+        if (parent && parent !== document.body && parent !== document.documentElement) {
+            return parent.getBoundingClientRect();
+        }
+        return {
+            left: 0,
+            top: 0,
+            width: window.innerWidth,
+            height: window.innerHeight
+        };
+    }
+
+    _updateFromPointer(event) {
+        const bounds = this._getBounds();
+        if (!bounds || bounds.width <= 0 || bounds.height <= 0) return;
+        const x = clamp(((event.clientX - bounds.left) / bounds.width) * 100);
+        const y = clamp(((event.clientY - bounds.top) / bounds.height) * 100);
+        this.x = Math.round(x * 100) / 100;
+        this.y = Math.round(y * 100) / 100;
     }
 
     _bindEvents() {
         this._marker.addEventListener("pointerdown", (event) => {
             event.preventDefault();
-            this._marker.setPointerCapture?.(event.pointerId);
+            try {
+                this._marker.setPointerCapture?.(event.pointerId);
+            } catch (_error) {}
             this._marker.setAttribute("aria-grabbed", "true");
             this._emitDrag(event);
         });
         this._marker.addEventListener("pointermove", (event) => {
             if (this._marker.getAttribute("aria-grabbed") !== "true") return;
+            event.preventDefault();
+            this._updateFromPointer(event);
             this._emitDrag(event);
         });
-        const endDrag = () => this._marker.removeAttribute("aria-grabbed");
+        const endDrag = () => {
+            this._marker.removeAttribute("aria-grabbed");
+        };
         this._marker.addEventListener("pointerup", endDrag);
         this._marker.addEventListener("pointercancel", endDrag);
         this._marker.addEventListener("lostpointercapture", endDrag);
@@ -149,8 +193,8 @@ class InputPosition extends HTMLElement {
     }
 
     _syncPosition() {
-        this.style.setProperty("--position-x", String(clamp(Number(this.getAttribute("x") || 50))));
-        this.style.setProperty("--position-y", String(clamp(Number(this.getAttribute("y") || 50))));
+        this.style.setProperty("--position-x", String(this.x));
+        this.style.setProperty("--position-y", String(this.y));
     }
 }
 

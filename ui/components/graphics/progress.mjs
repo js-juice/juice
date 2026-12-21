@@ -1,5 +1,7 @@
 import Component from "../../component.mjs";
 
+// @preview <ui-progress value="58" min="0" max="100" height="14" style="width:240px"></ui-progress>
+
 // Shared progress bar, including the compact loader used by notifications.
 export class UIProgress extends Component.HTMLElement {
     static tag = "ui-progress";

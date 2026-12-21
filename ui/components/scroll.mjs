@@ -8,6 +8,8 @@ import Observe from "../../core/Dom/Observe/Observe.mjs";
 import { fixedClamp } from "../../core/Util/Math.mjs";
 import AnimationValue from "../../animation/properties/Value.mjs";
 
+// @preview <tracked-view style="display:block;width:240px;height:80px;border:1px solid #d9e2f2;border-radius:8px"></tracked-view> <scroll-bar axis="y" align="right" width="16" height="160" hidden style="display:block;width:16px;height:160px;border:1px solid #d9e2f2"></scroll-bar> <scroll-view content="body > *" height="160" width="240" style="position:relative;display:block;width:240px;height:160px;background:#eef3f8;border:1px solid #d9e2f2;border-radius:8px"></scroll-view>
+
 class TrackedView extends Component.HTMLElement {
     static tag = "tracked-view";
 

@@ -27,4 +27,8 @@ const DEFAULT_CONFIG = {
     validation: {}
 };
 
+["animation", "core", "data", "forms", "styles", "ui"].forEach((section) => {
+    if (DEFAULT_CONFIG[section].initialize) DEFAULT_CONFIG[section].initialize();
+});
+
 export default DEFAULT_CONFIG;

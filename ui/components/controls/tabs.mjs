@@ -1,5 +1,7 @@
 import Component from "../../component.mjs";
 
+// @preview <ui-tabs active="overview"><ui-content active name="overview" label="Overview">Overview tab content</ui-content><ui-content name="details" label="Details">Details tab content</ui-content></ui-tabs>
+
 export class UIContent extends Component.HTMLElement {
     static tag = "ui-content";
 

@@ -1,0 +1,29 @@
+<div style="box-sizing: border-box; height: 100vh; padding: 20px; background: #ffffff;">
+    <chart-grid id="previewGrid"></chart-grid>
+</div>
+
+<script type="module">
+    import "../components/charting/grid.mjs";
+
+    const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"];
+    const values = [12, 18, 9, 24, 15, 21];
+    const points = values.map((y, index) => ({ x: labels[index], y, label: labels[index] }));
+
+    document.getElementById("previewGrid").ingest({
+        labels,
+        datasets: [
+            {
+                key: "sales",
+                label: "Sales",
+                type: "bar",
+                color: "#2d6cff",
+                data: values,
+                points
+            }
+        ],
+        axis: {
+            x: { ticks: labels, labels },
+            y: { range: [0, 24], ticks: [0, 6, 12, 18, 24] }
+        }
+    });
+</script>

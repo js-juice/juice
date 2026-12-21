@@ -1,13 +1,19 @@
 import ShapeComponent from "./shape.mjs";
-import { random, randomBetween, randomInt, pow, cos, sin } from "../../core/Util/Math.mjs";
 
-class ShapeRect extends Component.HTMLElement {
+// @preview <shape-rect style="width:140px;height:140px" color="#2d6cff"></shape-rect>
+
+class ShapeRect extends ShapeComponent {
+    static tag = "shape-rect";
+
     shapeName = "rect";
 
     _defineShape() {
-        this.clipPath = `${this.shapeName}(from 0 0 to ${this.width} ${this.height})`;
-        return this.clipPath;
+        return "inset(0)";
     }
 }
 
-customElements.define("shape-rect", ShapeRect);
+if (typeof customElements !== "undefined" && !customElements.get(ShapeRect.tag)) {
+    customElements.define(ShapeRect.tag, ShapeRect);
+}
+
+export default ShapeRect;

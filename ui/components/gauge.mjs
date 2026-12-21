@@ -1,5 +1,7 @@
 import Component from "../component.mjs";
 
+// @preview <gauge-bar width="420" height="18" value="65" label="Preview"></gauge-bar>
+
 export class BarGauge extends Component.HTMLElement {
     static tag = "gauge-bar";
 
@@ -53,6 +55,13 @@ export class BarGauge extends Component.HTMLElement {
                 <div class="value" part="bar"></div>
             </div>
         `;
+    }
+
+    onFirstConnect() {
+        this.onPropertyChanged("width", null, this.width);
+        this.onPropertyChanged("height", null, this.height);
+        this.onPropertyChanged("value", null, this.value);
+        this.onPropertyChanged("label", null, this.label);
     }
 
     onPropertyChanged(prop, previous, value) {

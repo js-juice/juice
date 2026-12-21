@@ -1,7 +1,32 @@
 import Component from "../../component.mjs";
 
+// @preview <ui-list style="width:220px"><div>First item</div><div>Second item</div><div>Third item</div></ui-list>
+
 class ListComponent extends Component.HTMLElement {
     static tag = "ui-list";
+
+    static get style() {
+        return [
+            {
+                ":host": {
+                    display: "block"
+                },
+                "#list": {
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "0.35rem"
+                },
+                ":host([layout='row']) #list": {
+                    flexDirection: "row",
+                    flexWrap: "wrap"
+                }
+            }
+        ];
+    }
+
+    static html() {
+        return `<div id="list" part="list"><slot></slot></div>`;
+    }
 
     static get observed() {
         return {
@@ -9,16 +34,14 @@ class ListComponent extends Component.HTMLElement {
         };
     }
 
-    static get config() {
-        return {
-            tag: "ui-list",
-            properties: {
-                insertable: { type: "exists", default: false, linked: true },
-                layout: { type: "string", default: "column", linked: true },
-                items: { type: "array", default: [] }
-            }
-        };
-    }
+    static config = {
+        tag: "ui-list",
+        properties: {
+            insertable: { type: "exists", default: false, linked: true },
+            layout: { type: "string", default: "column", linked: true },
+            items: { type: "array", default: [] }
+        }
+    };
 
     constructor() {
         super();
@@ -31,7 +54,10 @@ class ListComponent extends Component.HTMLElement {
     }
 
     renderItem(item) {
-        const template = this._shadow.querySelector(`slot[name="item"]`).firstChild.cloneNode(true);
+        const slot = this._shadow?.querySelector(`slot[name="item"]`);
+        const source = slot && (slot.firstElementChild || slot.firstChild);
+        if (!source) return document.createElement("div");
+        const template = source.cloneNode(true);
         for (const [key, value] of Object.entries(item)) {
             if (template.querySelector(`#${key}`)) {
                 template.querySelector(`#${key}`).innerHTML = value;
@@ -54,8 +80,9 @@ class ListComponent extends Component.HTMLElement {
     }
 
     onCreate() {
-        const template = this._shadow.querySelector(`slot[name="item"]`).firstChild.cloneNode(true);
-        this.template = template;
+        const slot = this._shadow?.querySelector(`slot[name="item"]`);
+        const source = slot && (slot.firstElementChild || slot.firstChild);
+        this.template = source ? source.cloneNode(true) : null;
     }
 
     onBeforeCreate() {

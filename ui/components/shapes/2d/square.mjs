@@ -1,5 +1,7 @@
 import Shape2d from "./shape2d.mjs";
 
+// @preview <shape-square width="120" height="120" size="120" bg="#2d6cff"></shape-square>
+
 class SquareComponent extends Shape2d {
     static tag = "shape-square";
 

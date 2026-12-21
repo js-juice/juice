@@ -2,6 +2,11 @@
  * Form-level progress summary and field checklist.
  */
 
+/**
+ * @preview-path ../previews/form-info.html
+   @preview-height 350px
+ */
+
 const SUBMIT_CONTROL_SELECTOR = [
     'input-button[type="submit"]',
     'button[type="submit"]',
@@ -30,9 +35,8 @@ class FormInfo extends HTMLElement {
         this._validationTarget = null;
         this._fieldStates = [];
         this._fieldObserver = null;
-        this._resizeObserver = typeof ResizeObserver === "function"
-            ? new ResizeObserver(() => this._queueMapRefresh())
-            : null;
+        this._resizeObserver =
+            typeof ResizeObserver === "function" ? new ResizeObserver(() => this._queueMapRefresh()) : null;
         this._submitControls = new Map();
         this._refreshFrame = 0;
         this._mapFrame = 0;
@@ -61,7 +65,7 @@ class FormInfo extends HTMLElement {
                     margin: 0;
                     box-sizing: border-box;
                     font-family: var(--form-font-family, system-ui, sans-serif);
-                    margin-bottom: 0;
+                    margin-bottom: 1rem;
                 }
 
                 *, *::before, *::after {
@@ -571,14 +575,15 @@ class FormInfo extends HTMLElement {
         if (!nativeControl && !juiceControl) return false;
         if (["hidden", "button", "submit", "reset", "image"].includes(type)) return false;
         if (tag === "input-button") return false;
-        return !field.closest("[hidden], [aria-hidden=\"true\"], [data-form-info-ignore]");
+        return !field.closest('[hidden], [aria-hidden="true"], [data-form-info-ignore]');
     }
 
     _refreshFieldStates() {
         if (!this._validationTarget) return;
         const groups = new Map();
-        const fields = Array.from(this._validationTarget.querySelectorAll("*"))
-            .filter((field) => this._isTrackableField(field));
+        const fields = Array.from(this._validationTarget.querySelectorAll("*")).filter((field) =>
+            this._isTrackableField(field)
+        );
 
         fields.forEach((field, index) => {
             const property = (field.getAttribute("name") || field.id || `field-${index + 1}`).trim();
@@ -634,7 +639,8 @@ class FormInfo extends HTMLElement {
 
     _isSubmissionReady() {
         return this._fieldStates.every(
-            (field) => field.disabled || ((!field.required || field.status === "complete") && field.status !== "invalid")
+            (field) =>
+                field.disabled || ((!field.required || field.status === "complete") && field.status !== "invalid")
         );
     }
 
@@ -645,18 +651,13 @@ class FormInfo extends HTMLElement {
         const controls = Array.from(target.querySelectorAll(SUBMIT_CONTROL_SELECTOR));
         if (target.id) {
             document.querySelectorAll("input-button[form], button[form], input[form]").forEach((control) => {
-                if (
-                    control.getAttribute("form") === target.id &&
-                    control.matches(SUBMIT_CONTROL_SELECTOR)
-                ) {
+                if (control.getAttribute("form") === target.id && control.matches(SUBMIT_CONTROL_SELECTOR)) {
                     controls.push(control);
                 }
             });
         }
 
-        return [...new Set(controls)].filter(
-            (control) => !control.hasAttribute("data-form-info-submit-ignore")
-        );
+        return [...new Set(controls)].filter((control) => !control.hasAttribute("data-form-info-submit-ignore"));
     }
 
     _syncSubmitControls() {
@@ -808,7 +809,6 @@ class FormInfo extends HTMLElement {
         if (!boundsWidth || !boundsHeight) return;
 
         layouts.forEach(({ field, element, rects }) => {
-
             const left = Math.min(...rects.map((rect) => rect.left));
             const top = Math.min(...rects.map((rect) => rect.top));
             const right = Math.max(...rects.map((rect) => rect.right));

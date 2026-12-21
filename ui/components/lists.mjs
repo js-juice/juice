@@ -1,5 +1,7 @@
 import Component from "../component.mjs";
 
+// @preview <sortable-list itemtag="li"><li>One</li><li>Two</li><li>Three</li></sortable-list> <expandable-list expanded data='{"name":"juice","items":[1,2,3]}'></expandable-list>
+
 function isBranch(value) {
     return value !== null && typeof value === "object";
 }

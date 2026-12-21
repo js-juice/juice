@@ -4,6 +4,8 @@
  * Native dialog provides the top layer, focus containment, and Escape handling.
  */
 export default class Modal extends HTMLElement {
+// @preview-path ../previews/modal.html
+// @preview-height 320px
     static tag = "juice-modal";
     static observedAttributes = ["open"];
 

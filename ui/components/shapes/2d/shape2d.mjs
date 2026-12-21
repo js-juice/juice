@@ -136,6 +136,7 @@ class Shape2d extends Component.HTMLElement {
     }
 
     onFirstConnect() {
+        this.changed = ["width", "height", "rotate", "scale", "bg", "x", "y"];
         this.update();
         this.render();
     }

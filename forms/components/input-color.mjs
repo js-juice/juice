@@ -1,3 +1,7 @@
+/**
+ * @preview-height 350px
+ */
+
 import InputComponent from "./input-component.mjs";
 import "./input-text.mjs";
 

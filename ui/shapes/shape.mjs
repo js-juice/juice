@@ -2,15 +2,13 @@ import Component from "../component.mjs";
 import { random, randomBetween, randomInt, pow, cos, sin } from "../../core/Util/Math.mjs";
 
 class ShapeComponent extends Component.HTMLElement {
-    static get config() {
-        return {
-            properties: {
-                width: { type: "int", default: 100 },
-                height: { type: "int", default: 100 },
-                color: { type: "string", default: "#000" }
-            }
-        };
-    }
+    static config = {
+        properties: {
+            width: { type: "int", default: 100, linked: true },
+            height: { type: "int", default: 100, linked: true },
+            color: { type: "string", default: "#000", linked: true }
+        }
+    };
 
     static get observed() {
         return {
@@ -27,10 +25,10 @@ class ShapeComponent extends Component.HTMLElement {
                     height: "100%"
                 },
                 ".shape": {
-                    clipPath: `${this.shapeName}(${this._defineShape()})`,
-                    width: "100%",
-                    height: "100%",
-                    backgroundColor: "var(--color)"
+                    position: "absolute",
+                    inset: "0",
+                    backgroundColor: "var(--color, #000)",
+                    clipPath: "var(--shape-clip, none)"
                 }
             }
         ];
@@ -43,15 +41,23 @@ class ShapeComponent extends Component.HTMLElement {
     shapeName = "shape";
 
     _defineShape() {
-        console.warn("ShapeComponent _defineShape should be implemented by subclass");
-        return false;
+        return "none";
     }
-    constructor() {
-        super();
-        this.attachShadow({ mode: "open" });
 
-        this.clipPath = `${this.shapeName}(${this._defineShape()})`;
+    onFirstConnect() {
+        this.updateShape();
+    }
+
+    onPropertyChanged() {
+        this.updateShape();
+    }
+
+    updateShape() {
+        if (!this.style) return;
+        const clip = typeof this._defineShape === "function" ? this._defineShape() : "none";
+        this.style.setProperty("--shape-clip", clip || "none");
+        this.style.setProperty("--color", this.color || "#000");
     }
 }
 
-customElements.define("shape-blob", ShapeBlob);
+export default ShapeComponent;

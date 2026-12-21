@@ -9,6 +9,9 @@ function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
 }
 
+// @preview-path ../../previews/chart-visualization.html
+// @preview-height 320px
+
 class ChartVisualizationComponent extends Component.HTMLElement {
     static tag = "chart-visualization";
 
@@ -47,6 +50,9 @@ class ChartVisualizationComponent extends Component.HTMLElement {
                     height: "100%",
                     pointerEvents: "none",
                     zIndex: "3"
+                },
+                ".component--html": {
+                    height: "100%"
                 },
                 "#layer": {
                     position: "absolute",

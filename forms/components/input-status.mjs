@@ -11,7 +11,7 @@
  * - Optional custom color override or auto-colored status mode.
  *
  * Example:
- * `<input-status state="warning" size="20" colored></input-status>`
+ * `<input-status state="warning" size="60" colored></input-status>`
  *
  * Attribute Reference:
  * - `state`: One of `loading`, `info`, `warning`, `error`/`x`, `success`, or empty for idle.
@@ -31,6 +31,11 @@
  * Part Names:
  * - None.
  * AUTODOC:END
+ */
+
+/**
+ * @preview-path ../previews/input-status.html
+ * @preview-height 200px
  */
 
 class InputStatus extends HTMLElement {

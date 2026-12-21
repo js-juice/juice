@@ -1,5 +1,3 @@
-
-
 /**
  * AUTODOC:START
  * Component: <input-direction>
@@ -35,6 +33,10 @@
  * AUTODOC:END
  */
 
+/**
+ * @preview-height 320px
+ */
+
 import InputComponent from "./input-component.mjs";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -57,7 +59,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-        * Initializes component state, DOM references, and default behavior.
+     * Initializes component state, DOM references, and default behavior.
      * @returns {*} void.
      */
     constructor() {
@@ -85,7 +87,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-       * Returns component-scoped style definitions used to generate CSS.
+     * Returns component-scoped style definitions used to generate CSS.
      * @returns {*} Style definition map used for generated component CSS.
      */
     static get styles() {
@@ -233,7 +235,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Builds the default dial DOM (SVG rings, knob, labels, value display).
+     * Builds the default dial DOM (SVG rings, knob, labels, value display).
      * @returns {*} Rendered default dial container node.
      */
     _renderDefault() {
@@ -315,7 +317,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Renders axis display UI content.
+     * Renders axis display UI content.
      * @returns {*} void.
      */
     _renderAxisDisplay() {
@@ -365,7 +367,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Renders axis inputs UI content.
+     * Renders axis inputs UI content.
      * @returns {*} void.
      */
     _renderAxisInputs() {
@@ -410,7 +412,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Performs post-connect setup after the component has its default DOM nodes.
+     * Performs post-connect setup after the component has its default DOM nodes.
      * @returns {*} void.
      */
     _afterConnected() {
@@ -421,7 +423,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Creates the hidden native input used for form integration.
+     * Creates the hidden native input used for form integration.
      * @returns {*} Configured native input element.
      */
     _createNativeControl() {
@@ -433,7 +435,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Synchronizes single attribute between state, attributes, and UI.
+     * Synchronizes single attribute between state, attributes, and UI.
      * @param {*} name - Attribute or field name.
      * @returns {*} void.
      */
@@ -451,7 +453,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Handles native input event events and updates component state.
+     * Handles native input event events and updates component state.
      * @returns {*} void.
      */
     _onNativeInputEvent() {
@@ -460,7 +462,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Handles native change event events and updates component state.
+     * Handles native change event events and updates component state.
      * @returns {*} void.
      */
     _onNativeChangeEvent() {
@@ -469,7 +471,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Recomputes ring/progress/tick geometry and knob placement from current value state.
+     * Recomputes ring/progress/tick geometry and knob placement from current value state.
      * @returns {*} void.
      */
     _syncVisualState() {
@@ -501,7 +503,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Updates indicator geometry for the current direction vector.
+     * Updates indicator geometry for the current direction vector.
      * @returns {*} Derived internal value or completion status.
      */
     _drawDirection() {
@@ -525,7 +527,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Draws base/progress rings for directional magnitude visualization.
+     * Draws base/progress rings for directional magnitude visualization.
      * @returns {*} Derived internal value or completion status.
      */
     _drawRings() {
@@ -537,7 +539,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Builds an SVG arc path for a ring segment.
+     * Builds an SVG arc path for a ring segment.
      * @param {*} u - Input value for u.
      * @param {*} v - Numeric value candidate.
      * @returns {*} SVG path data string for the requested arc segment.
@@ -560,7 +562,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-       * Attaches pointer/wheel/keyboard handlers to the canvas and related nodes.
+     * Attaches pointer/wheel/keyboard handlers to the canvas and related nodes.
      * @param {*} canvas - Input value for canvas.
      * @returns {*} void.
      */
@@ -617,7 +619,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-       * Attaches input listeners for axis fields and forwards updates to vector state.
+     * Attaches input listeners for axis fields and forwards updates to vector state.
      * @returns {*} void.
      */
     _bindAxisInputs() {
@@ -643,7 +645,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Reads axis sub-inputs, normalizes them, and commits to host value.
+     * Reads axis sub-inputs, normalizes them, and commits to host value.
      * @param {*} eventName - Input value for event name.
      * @returns {*} void.
      */
@@ -668,7 +670,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Synchronizes axis inputs between state, attributes, and UI.
+     * Synchronizes axis inputs between state, attributes, and UI.
      * @returns {*} void.
      */
     _syncAxisInputs() {
@@ -681,7 +683,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Synchronizes axis display between state, attributes, and UI.
+     * Synchronizes axis display between state, attributes, and UI.
      * @returns {*} void.
      */
     _syncAxisDisplay() {
@@ -692,7 +694,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Applies pointer rotation to rendered output.
+     * Applies pointer rotation to rendered output.
      * @param {*} event - Event payload.
      * @param {*} emitEventName - Input value for emit event name.
      * @returns {*} void.
@@ -763,7 +765,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Serializes current vector state into host/native value fields.
+     * Serializes current vector state into host/native value fields.
      * @param {*} eventName - Input value for event name.
      * @returns {*} void.
      */
@@ -795,7 +797,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Projects pointer coordinates onto a virtual arcball for 3D direction control.
+     * Projects pointer coordinates onto a virtual arcball for 3D direction control.
      * @param {*} event - Event payload.
      * @returns {*} Projected unit vector on the arcball surface.
      */
@@ -844,7 +846,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Resolves effective default vector configuration.
+     * Resolves effective default vector configuration.
      * @returns {*} Derived value.
      */
     _resolveDefaultVector() {
@@ -856,7 +858,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Reads a numeric attribute with fallback handling for invalid values.
+     * Reads a numeric attribute with fallback handling for invalid values.
      * @param {*} name - Attribute or field name.
      * @param {*} fallback - Fallback value used when input is invalid.
      * @returns {*} Parsed numeric value or provided fallback.
@@ -869,7 +871,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Computes Euclidean distance between two vectors.
+     * Computes Euclidean distance between two vectors.
      * @param {*} a - First vector/quaternion operand.
      * @param {*} b - Second vector/quaternion operand.
      * @returns {*} Numeric Euclidean distance.
@@ -879,7 +881,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Normalizes vector into a safe internal representation.
+     * Normalizes vector into a safe internal representation.
      * @param {*} value - Raw value being normalized or assigned.
      * @returns {*} Derived value.
      */
@@ -898,7 +900,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Computes the dot product of two vectors.
+     * Computes the dot product of two vectors.
      * @param {*} a - First vector/quaternion operand.
      * @param {*} b - Second vector/quaternion operand.
      * @returns {*} Numeric dot product.
@@ -908,7 +910,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Computes the cross product of two vectors.
+     * Computes the cross product of two vectors.
      * @param {*} a - First vector/quaternion operand.
      * @param {*} b - Second vector/quaternion operand.
      * @returns {*} Vector cross-product components.
@@ -922,7 +924,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Normalizes quaternion into a safe internal representation.
+     * Normalizes quaternion into a safe internal representation.
      * @param {*} q - Quaternion used for vector rotation.
      * @returns {*} Derived value.
      */
@@ -933,7 +935,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Multiplies two quaternions and returns the composed rotation.
+     * Multiplies two quaternions and returns the composed rotation.
      * @param {*} a - First vector/quaternion operand.
      * @param {*} b - Second vector/quaternion operand.
      * @returns {*} Quaternion components representing the composed rotation.
@@ -948,7 +950,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Builds a quaternion that rotates one unit vector into another.
+     * Builds a quaternion that rotates one unit vector into another.
      * @param {*} from - Input value for from.
      * @param {*} to - Input value for to.
      * @returns {*} Quaternion rotating vector `a` into vector `b`.
@@ -977,7 +979,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Rotates a vector by a quaternion.
+     * Rotates a vector by a quaternion.
      * @param {*} v - Numeric value candidate.
      * @param {*} q - Quaternion used for vector rotation.
      * @returns {*} Rotated vector components.
@@ -997,7 +999,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Parses vector into normalized internal data.
+     * Parses vector into normalized internal data.
      * @param {*} raw - Input value for raw.
      * @returns {*} Derived value.
      */
@@ -1020,7 +1022,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Serializes vector coordinates into the component value format.
+     * Serializes vector coordinates into the component value format.
      * @param {*} vector - Input value for vector.
      * @returns {*} Serialized vector string value.
      */
@@ -1030,7 +1032,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Formats a float using component precision rules.
+     * Formats a float using component precision rules.
      * @param {*} value - Raw value being normalized or assigned.
      * @returns {*} Formatted numeric string.
      */
@@ -1040,7 +1042,7 @@ class InputDirectionComponent extends InputComponent {
     }
 
     /**
-      * Creates an SVG element with provided attributes.
+     * Creates an SVG element with provided attributes.
      * @param {*} tag - Input value for tag.
      * @param {*} attrs - Attribute map applied to a created node.
      * @returns {*} Created SVG element node.
