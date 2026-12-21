@@ -377,6 +377,13 @@ function decodeValue(rawValue) {
     return (
         rawValue
             /*
+             * "o" between two digits is the decimal point:
+             *
+             * 1o25rem -> 1.25rem
+             * 0o5     -> 0.5
+             */
+            .replace(/(\d)o(?=\d)/g, "$1.")
+            /*
              * Optional class-safe encodings:
              * "_" represents a space
              * "|" represents a comma
@@ -423,7 +430,7 @@ function normalizeValue(rawValue, property, template) {
      */
     if (isNumeric(value)) {
         if (REM_PROPERTIES.has(property) || PERCENT_PROPERTIES.has(property)) {
-            return null;
+            return `${value}%`;
         }
 
         return value;

@@ -49,8 +49,30 @@ export default function enhance(host) {
         textarea.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     }
 
+    function prefixLines(prefix, placeholder) {
+        if (textarea.disabled || textarea.readOnly) return;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        const selected = textarea.value.slice(start, end);
+        const lines = (selected || placeholder).split("\n");
+        const text = lines.map((line) => prefix + line.replace(/^\s*(?:#{1,6}\s*|[-*+]\s+)/, "")).join("\n");
+        const before = start > 0 && textarea.value[start - 1] !== "\n" ? "\n" : "";
+        const insertionStart = start + before.length;
+        textarea.setRangeText(before + text, start, end, "end");
+        textarea.focus();
+        const firstStart = insertionStart + prefix.length;
+        textarea.setSelectionRange(
+            firstStart,
+            selected ? insertionStart + text.length : firstStart + placeholder.split("\n")[0].length
+        );
+        textarea.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+    }
+
     button("Bold", () => insert("**", "**", "bold text"));
     button("Italic", () => insert("*", "*", "italic text"));
+    button("H1", () => prefixLines("# ", "Heading"));
+    button("H2", () => prefixLines("## ", "Heading"));
+    button("List", () => prefixLines("- ", "list item\nlist item"));
     button("Link", () => insert("[", "](https://example.com)", "link text"));
     button("Code", () => insert("`", "`", "code"));
     const previewButton = button("Preview", async () => {

@@ -25,6 +25,9 @@ const formsConfig = {
             presets: {}
         }
     },
+    // Show the "Required" and "Optional" tags after labels. Per-input attributes override these.
+    showRequiredLabel: true,
+    showOptionalLabel: false,
     // Set to another CSS URL to replace the default theme, or false to load none.
     stylesheet: new URL("./styles.css", import.meta.url).href,
     // Small runtime overrides; static defaults belong in styles.css.

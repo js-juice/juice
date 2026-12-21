@@ -174,10 +174,14 @@ class AnimationStage extends Component.HTMLElement {
 
     /**
      * Returns the current dimentions value.
+     * Returns null while the stage template is not rendered yet.
      * @returns {*} Current dimentions value.
      */
     get dimentions() {
-        const { width, height } = this.ref("html").getBoundingClientRect();
+        const html = this.ref("html");
+        if (!html || typeof html.getBoundingClientRect !== "function") return null;
+
+        const { width, height } = html.getBoundingClientRect();
         return { width, height };
     }
 
@@ -242,7 +246,7 @@ class AnimationStage extends Component.HTMLElement {
                 this._refreshPlacement({ y: value });
                 break;
             case "background":
-                this.ref("html").style.background = value;
+                if (this.ref("html")) this.ref("html").style.background = value;
                 break;
             case "debug":
                 AnimationComponentUtil.setDebug(this);
@@ -272,7 +276,7 @@ class AnimationStage extends Component.HTMLElement {
                 AnimationComponentUtil.setAnchor(this);
                 break;
             case "background":
-                this.ref("html").style.background = value;
+                if (this.ref("html")) this.ref("html").style.background = value;
                 break;
         }
     }
@@ -565,6 +569,14 @@ class AnimationStage extends Component.HTMLElement {
      * @returns {*} Result of onCustomChildReady.
      */
     onCustomChildReady(child) {
+        this._registerAnimatorChild(child);
+    }
+
+    /**
+     * Adds an animating child to the stage and to the viewer that hosts it.
+     * @param {HTMLElement} child - Candidate animator child.
+     */
+    _registerAnimatorChild(child) {
         if (!child || !child.animate) return;
         this.animatorChildren.add(child);
 
@@ -641,6 +653,12 @@ class AnimationStage extends Component.HTMLElement {
         this.viewer.addEventListener("resize", this._viewerResizeHandler);
         this._refreshPlacement();
         this.classList.add("viewer-connected");
+        // Children that connected before this stage was upgraded never reached
+        // onCustomChildReady. Register them after this stage joins the timeline.
+        queueMicrotask(() => {
+            if (!this.viewer) return;
+            Array.from(this.children).forEach((child) => this._registerAnimatorChild(child));
+        });
         this.animatorChildren.forEach((child) => {
             if (child?.animate) this.viewer.onAssetAdded(child);
         });

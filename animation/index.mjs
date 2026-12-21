@@ -28,7 +28,7 @@ export {
 } from "./components/index.mjs";
 export { default as Easing, Ease } from "./easing.mjs";
 export { SpriteSheet } from "./graphics/index.mjs";
-export { default as Tween } from "./tween.mjs";
+export { default as Tween, TweenObject } from "./tween.mjs";
 export { default as PathToBezier, pathDataToBezier } from "./path-to-bezier.mjs";
 export { default as TimelineStepper } from "./timeline-stepper.mjs";
 export { default as HistoryValue } from "./history.mjs";

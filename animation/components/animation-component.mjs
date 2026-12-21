@@ -620,7 +620,7 @@ function ComponentCompiler(name, BaseHTMLElement) {
                 Object.assign(this._.styleVars, vars);
 
                 for (const [key, value] of Object.entries(vars)) {
-                    root.style.setProperty(key, value);
+                    root.style.setProperty(key, `var( ${key}-override, ${value})`);
                     if (root !== this && this.style?.getPropertyValue(key)) this.style.removeProperty(key);
                     if (root !== this.ref("html") && this.ref("html")?.style?.getPropertyValue(key)) {
                         this.ref("html").style.removeProperty(key);
@@ -1122,7 +1122,13 @@ function ComponentCompiler(name, BaseHTMLElement) {
                 for (const candidate of candidates) {
                     if (!candidate) continue;
 
-                    const dimentions = candidate.dimentions;
+                    let dimentions = null;
+                    try {
+                        dimentions = candidate.dimentions;
+                    } catch {
+                        dimentions = null;
+                    }
+
                     const dimentionValue = Number(dimentions?.[property]);
                     if (Number.isFinite(dimentionValue) && dimentionValue > 0) return dimentionValue;
 

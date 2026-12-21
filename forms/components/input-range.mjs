@@ -2,6 +2,7 @@ import InputComponent from "./input-component.mjs";
 
 class InputRangeComponent extends InputComponent {
     static tag = "input-range";
+    static usePresetDescription = false;
     static config = {
         properties: {
             min: { default: 0, linked: true },

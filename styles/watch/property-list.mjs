@@ -194,8 +194,10 @@ export const CHECK_CSS_PROPERTIES = {
     justify: {
         value: { $: { justifyContent: "@" } },
         start: { justifyContent: "flex-start" },
+        left: { justifyContent: "flex-start" },
         center: { justifyContent: "center" },
         end: { justifyContent: "flex-end" },
+        right: { justifyContent: "flex-end" },
         between: { justifyContent: "space-between" },
         around: { justifyContent: "space-around" },
         evenly: { justifyContent: "space-evenly" }
@@ -302,10 +304,30 @@ export const CHECK_CSS_PROPERTIES = {
         style: { $: { borderStyle: "@" } },
         color: { $: { borderColor: "@" } },
 
-        top: { $: { borderTop: "@" } },
-        right: { $: { borderRight: "@" } },
-        bottom: { $: { borderBottom: "@" } },
-        left: { $: { borderLeft: "@" } }
+        top: {
+            $: { borderTop: "@" },
+            width: { $: { borderTopWidth: "@" } },
+            style: { $: { borderTopStyle: "@" } },
+            color: { $: { borderTopColor: "@" } }
+        },
+        right: {
+            $: { borderRight: "@" },
+            width: { $: { borderRightWidth: "@" } },
+            style: { $: { borderRightStyle: "@" } },
+            color: { $: { borderRightColor: "@" } }
+        },
+        bottom: {
+            $: { borderBottom: "@" },
+            width: { $: { borderBottomWidth: "@" } },
+            style: { $: { borderBottomStyle: "@" } },
+            color: { $: { borderBottomColor: "@" } }
+        },
+        left: {
+            $: { borderLeft: "@" },
+            width: { $: { borderLeftWidth: "@" } },
+            style: { $: { borderLeftStyle: "@" } },
+            color: { $: { borderLeftColor: "@" } }
+        }
     },
 
     radius: {
@@ -330,6 +352,15 @@ export const CHECK_CSS_PROPERTIES = {
 
     // Visual
     opacity: { $: { opacity: "@" } },
+    "aspect-ratio": { $: { aspectRatio: "@" } },
+    outline: {
+        $: { outline: "@" },
+        none: { outline: "none" },
+        width: { $: { outlineWidth: "@" } },
+        style: { $: { outlineStyle: "@" } },
+        color: { $: { outlineColor: "@" } },
+        offset: { $: { outlineOffset: "@" } }
+    },
     shadow: { $: { boxShadow: "@" } },
     cursor: { $: { cursor: "@" } },
     visibility: { $: { visibility: "@" } },

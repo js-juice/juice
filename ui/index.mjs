@@ -1,5 +1,9 @@
 export { default as Component } from "./component.mjs";
 export { ComponentIndex } from "./component.mjs";
+export { default as Accordion } from "./components/accordion.mjs";
+export { default as CardList } from "./components/card-list.mjs";
+export { default as MediaPlayer, formatTime } from "./components/media/player.mjs";
+export * as Svg from "./components/svg/index.mjs";
 export { ScrollBar, ScrollView } from "./components/scroll.mjs";
 export { default as Key } from "./components/keyboard/key.mjs";
 export { default as KeyGroup } from "./components/keyboard/key-group.mjs";
