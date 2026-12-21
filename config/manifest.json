@@ -634,6 +634,8 @@
       "forms/presets/format.mjs",
       "forms/presets/layout.mjs",
       "forms/presets/validation.mjs",
+      "forms/previews/form-info.html",
+      "forms/previews/input-status.html",
       "forms/README.md",
       "forms/styles.css",
       "forms/test.html",
@@ -679,6 +681,7 @@
       "ui/components/accordion.mjs",
       "ui/components/card-list.mjs",
       "ui/components/card.mjs",
+      "ui/components/carousel/scrolling.mjs",
       "ui/components/charting/chart-data.mjs",
       "ui/components/charting/chart-visualization.mjs",
       "ui/components/charting/chart.mjs",
@@ -690,6 +693,7 @@
       "ui/components/charting/renderers/LineChartRenderer.mjs",
       "ui/components/charting/renderers/PieChartRenderer.mjs",
       "ui/components/charting/renderers/ScatterChartRenderer.mjs",
+      "ui/components/chat/chat-box.mjs",
       "ui/components/controls/checklist.mjs",
       "ui/components/controls/joystick.mjs",
       "ui/components/controls/switch.mjs",
@@ -779,6 +783,7 @@
       "ui/components/svg/divider.mjs",
       "ui/components/svg/index.mjs",
       "ui/config.mjs",
+      "ui/CSSProgressVariable.mjs",
       "ui/examples/checklist.html",
       "ui/examples/expandable-list.html",
       "ui/examples/gauge.html",
@@ -797,8 +802,12 @@
       "ui/layout/index.mjs",
       "ui/layout/row.mjs",
       "ui/package.json",
+      "ui/previews/chart-grid.html",
+      "ui/previews/chart-visualization.html",
+      "ui/previews/modal.html",
       "ui/readme.md",
       "ui/render.mjs",
+      "ui/ScrollSectionTracker.mjs",
       "ui/shapes/blob.mjs",
       "ui/shapes/index.mjs",
       "ui/shapes/path.mjs",
@@ -943,6 +952,7 @@
       "forms/forms",
       "forms/native",
       "forms/presets",
+      "forms/previews",
       "squeeze",
       "squeeze/src",
       "squeeze/src/renderer",
@@ -953,8 +963,10 @@
       "styles/watch",
       "ui",
       "ui/components",
+      "ui/components/carousel",
       "ui/components/charting",
       "ui/components/charting/renderers",
+      "ui/components/chat",
       "ui/components/controls",
       "ui/components/graphics",
       "ui/components/keyboard",
@@ -971,6 +983,7 @@
       "ui/components/svg",
       "ui/examples",
       "ui/layout",
+      "ui/previews",
       "ui/shapes",
       "ui/tests"
     ],
@@ -1008,25 +1021,25 @@
       },
       "f": {
         "start": 547,
-        "end": 636,
-        "entries": 90
+        "end": 638,
+        "entries": 92
       },
       "j": {
-        "start": 637,
-        "end": 637,
+        "start": 639,
+        "end": 639,
         "entries": 1
       },
       "p": {
-        "start": 638,
-        "end": 639,
+        "start": 640,
+        "end": 641,
         "entries": 2
       },
       "R": {
-        "start": 640,
-        "end": 640,
+        "start": 642,
+        "end": 642,
         "entries": 1
       }
     }
   },
-  "hash": "f4c73cfd2ccec296748be155e71615e8c156a453ce151435137d3ae8500e7f9c"
+  "hash": "6b926b54700bd6a49fb056213b066abdbc633429c048598c1273bfa2d636c2e5"
 }
