@@ -1,0 +1,52 @@
+name: Complete Juice Forms and Styles migration
+on:
+  push:
+    branches: [juice-integration-run]
+    paths: ['.github/workflows/complete-juice-split.yml']
+permissions:
+  contents: write
+jobs:
+  integrate:
+    if: github.repository == 'js-juice/juice'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify both repositories and install gitlinks
+        shell: bash
+        run: |
+          set -euo pipefail
+          dest="https://github.com/js-juice/juice.git"
+          git clone --no-tags --single-branch --branch master "$dest" "$RUNNER_TEMP/juice"
+          cd "$RUNNER_TEMP/juice"
+          base="$(git rev-parse HEAD)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for module in forms styles; do
+            test "$(git cat-file -t "$base:$module")" = tree
+            url="https://github.com/js-juice/juice-$module.git"
+            git clone --no-tags --single-branch --branch source "$url" "$RUNNER_TEMP/$module"
+            expected="$(git rev-parse "$base:$module")"
+            actual="$(git -C "$RUNNER_TEMP/$module" rev-parse 'HEAD^{tree}')"
+            test "$expected" = "$actual"
+            git -C "$RUNNER_TEMP/$module" rev-parse HEAD > "$RUNNER_TEMP/$module.sha"
+            echo "Verified $module tree $expected"
+          done
+          for module in forms styles; do
+            git rm -r -- "$module"
+            git submodule add --name "$module" -b source "https://github.com/js-juice/juice-$module.git" "$module"
+            git -C "$module" checkout --detach "$(cat "$RUNNER_TEMP/$module.sha")"
+            git add -- "$module" .gitmodules
+            test "$(git ls-files -s -- "$module" | cut -d ' ' -f1)" = 160000
+          done
+          git diff --cached --quiet -- . ':!forms' ':!styles' ':!.gitmodules'
+          git submodule update --init --recursive
+          git diff --cached --stat
+          git commit -m "Extract Forms and Styles as verified Git submodules"
+          git diff --quiet "$base" HEAD -- . ':!forms' ':!styles' ':!.gitmodules'
+          test "$(git ls-remote "$dest" refs/heads/master | cut -f1)" = "$base"
+          gh auth setup-git
+          git -c push.recurseSubmodules=no push "$dest" HEAD:refs/heads/master
+          test "$(git ls-remote "$dest" refs/heads/master | cut -f1)" = "$(git rev-parse HEAD)"
+          git ls-tree HEAD animation data ui forms styles
