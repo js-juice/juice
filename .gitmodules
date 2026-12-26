@@ -1,0 +1,12 @@
+[submodule "data"]
+	path = data
+	url = https://github.com/js-juice/juice-data.git
+	branch = main
+[submodule "ui"]
+	path = ui
+	url = https://github.com/js-juice/juice-ui.git
+	branch = main
+[submodule "animation"]
+	path = animation
+	url = https://github.com/js-juice/juice-animation.git
+	branch = main
