@@ -15,7 +15,7 @@
     "docs:standardize-components": "node scripts/standardize-component-docs.mjs",
     "manifest:components:from-docs": "node scripts/generate-component-manifest-from-docs.mjs",
     "make:forminput": "cd forms/.make && node input.js",
-    "docs:load": "node scripts/load-docs.mjs"
+    "docs:load": "node .build/load-docs.mjs"
   },
   "keywords": [],
   "author": "",
