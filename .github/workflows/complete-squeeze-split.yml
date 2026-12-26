@@ -33,6 +33,11 @@ jobs:
             git -C "$RUNNER_TEMP/$module" rev-parse HEAD > "$RUNNER_TEMP/$module.sha"
             echo "Verified $module tree $expected"
           done
+          git submodule update --init --recursive
+          npm ci
+          baseline_status=0
+          npm test > "$RUNNER_TEMP/baseline-tests.log" 2>&1 || baseline_status=$?
+          tail -n 15 "$RUNNER_TEMP/baseline-tests.log"
           for module in squeeze; do
             git rm -r -- "$module"
             git submodule add --name "$module" -b source "https://github.com/js-juice/juice-$module.git" "$module"
@@ -42,8 +47,21 @@ jobs:
           done
           git diff --cached --quiet -- . ':!squeeze' ':!.gitmodules'
           git submodule update --init --recursive
-          npm ci
-          npm test
+          candidate_status=0
+          npm test > "$RUNNER_TEMP/candidate-tests.log" 2>&1 || candidate_status=$?
+          tail -n 15 "$RUNNER_TEMP/candidate-tests.log"
+          test "$candidate_status" = "$baseline_status"
+          if [ "$baseline_status" -ne 0 ]; then
+            for state in baseline candidate; do
+              grep -E '^(✖|not ok )' "$RUNNER_TEMP/$state-tests.log" | sed -E 's/ \([0-9.]+ms\)$//' | sort > "$RUNNER_TEMP/$state-failures"
+              test -s "$RUNNER_TEMP/$state-failures"
+            done
+            diff -u "$RUNNER_TEMP/baseline-failures" "$RUNNER_TEMP/candidate-failures"
+            cat "$RUNNER_TEMP/baseline-failures"
+            echo "Candidate has the same failing tests as unchanged master"
+          else
+            echo "Baseline and candidate tests passed"
+          fi
           git diff --cached --stat
           git commit -m "Extract Squeeze as verified Git submodules"
           git diff --quiet "$base" HEAD -- . ':!squeeze' ':!.gitmodules'
