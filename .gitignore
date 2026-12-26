@@ -4,3 +4,6 @@ legacy
 legacy/*
 node_modules
 waiting
+# Documentation installed on demand from juice-docs
+/docs/
+/.juice-docs-load-*/

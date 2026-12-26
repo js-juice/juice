@@ -6,7 +6,7 @@ JUICE.JS — Build without the baggage.
 
 A modular JavaScript ecosystem built from the ground up. Runtime, UI, data, forms, animation, and graphics — designed to work together without forcing developers into a rigid framework.
 
-`js-juice` is an ES module monorepo for the Juice JavaScript framework. It contains the core runtime, shared configuration, data utilities, form web components, UI components, animation systems, brand/style assets, and the Squeeze Electron extraction tool.
+`js-juice` is an ES module monorepo for the Juice JavaScript framework. It contains the core runtime, shared configuration, data utilities, form web components, UI components, animation systems, and brand assets. Squeeze and the documentation application are separate repositories.
 
 This README intentionally excludes the `waiting/` directory.
 
@@ -22,11 +22,20 @@ Install root dependencies:
 npm install
 ```
 
+## Documentation
+
+The unified documentation lives in [juice-docs](https://github.com/js-juice/juice-docs). It is not tracked in this repository. To install or refresh it on demand:
+
+```bash
+npm run docs:load
+```
+
+Serve the Juice repository root and open `/docs/index.html`. The loader uses the parent Juice checkout for previews, skips the upstream vendor/juice submodule, and refuses to overwrite local documentation edits.
+
 ## Root Entry Points
 
 - `juice.js`: root framework entry point. It initializes shared config, exposes the global `juice` instance, provides dynamic import helpers, path helpers, event registration/dispatch, storage, queues, class blending, and `currentFile(import.meta)`.
 - `config/juice-config.mjs`: shared configuration source for core, data, forms, and UI. It exports `configureJuice`, `extendJuiceConfig`, `getJuiceConfig`, `resetJuiceConfig`, and the `JUICE_CONFIG` proxy.
-- `JSDOC_SPEC.js` and `JSDOC_EXAMPLE_FILE.js`: documentation standards and examples for public JSDoc.
 
 Basic import:
 
@@ -179,26 +188,9 @@ npm run build
 npm run watch
 ```
 
-### `squeeze/`
+### Squeeze (separate application)
 
-Electron app for extracting selected Juice modules with minimal dependencies.
-
-- `squeeze/src/main.mjs`: Electron main process
-- `squeeze/src/preload.mjs`: preload bridge
-- `squeeze/src/dependency-service.mjs`: dependency tracing/extraction logic
-- `squeeze/src/renderer/`: renderer HTML, styles, images, and UI logic
-- `squeeze/forge.config.mjs`: Electron Forge packaging config
-
-From `squeeze/`:
-
-```bash
-npm install
-npm start
-npm run package
-npm run make
-```
-
-Module docs: `squeeze/README.md`
+[Squeeze](https://github.com/js-juice/juice-squeeze) is an independent Electron developer tool. Clone and run it separately; it is not part of the Juice checkout.
 
 ## Root Scripts
 
@@ -245,4 +237,4 @@ node --check path/to/file.mjs
 - `ui/examples/readme.md`
 - `animation/README.md`
 - `animation/properties/README.md`
-- `squeeze/README.md`
+- [Squeeze README](https://github.com/js-juice/juice-squeeze)
