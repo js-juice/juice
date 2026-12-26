@@ -1,4 +1,4 @@
-name: Separate Squeeze and load Docs on demand
+name: Place docs loader in existing build directory
 on:
   push:
     branches: [juice-docs-separation-run]
@@ -6,177 +6,41 @@ on:
 permissions:
   contents: write
 jobs:
-  separate:
+  relocate:
     if: github.repository == 'js-juice/juice'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - name: Verify independent Squeeze and install documentation loader
+      - name: Move unchanged loader and verify npm command
         shell: bash
         run: |
           set -euo pipefail
-          dest='https://github.com/js-juice/juice.git'
-          git clone --no-tags --single-branch --branch master "$dest" "$RUNNER_TEMP/juice"
+          git clone --no-tags --single-branch --branch master https://github.com/js-juice/juice.git "$RUNNER_TEMP/juice"
           cd "$RUNNER_TEMP/juice"
           base="$(git rev-parse HEAD)"
           printf '%s\n' "$base" > "$RUNNER_TEMP/juice-base"
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          test "$(git ls-tree HEAD squeeze | cut -d ' ' -f1)" = 160000
-          pin="$(git ls-tree HEAD squeeze | awk '{print $3}')"
-          git clone --no-tags --single-branch --branch source https://github.com/js-juice/juice-squeeze.git "$RUNNER_TEMP/independent-squeeze"
-          git -C "$RUNNER_TEMP/independent-squeeze" merge-base --is-ancestor "$pin" HEAD
-          echo "Verified Squeeze remains independently published at $pin"
-          git submodule update --init --recursive
-          npm ci
-          baseline_status=0
-          npm test > "$RUNNER_TEMP/baseline.log" 2>&1 || baseline_status=$?
-          git submodule deinit -f -- squeeze
-          git rm -f -- squeeze
-          if git config -f .gitmodules --get submodule.squeeze.path >/dev/null; then git config -f .gitmodules --remove-section submodule.squeeze; fi
-          git add .gitmodules
-          test -z "$(git ls-files -- squeeze)"
-          git rm -r -- docs
-          printf '\n# Documentation installed on demand from juice-docs\n/docs/\n/.juice-docs-load-*/\n' >> .gitignore
-          mkdir -p scripts
-          test ! -e scripts/load-docs.mjs
-          cat > scripts/load-docs.mjs <<'JUICE_LOADER'
-          import { execFileSync } from 'node:child_process';
-          import { createHash } from 'node:crypto';
-          import { lstat, mkdtemp, readFile, readdir, readlink, rename, rm, writeFile } from 'node:fs/promises';
-          import { join } from 'node:path';
-          import { fileURLToPath } from 'node:url';
-          
-          const repository = 'https://github.com/js-juice/juice-docs.git';
-          const root = fileURLToPath(new URL('../', import.meta.url));
-          const target = join(root, 'docs');
-          const marker = '.juice-docs-install.json';
-          
-          async function exists(path) {
-            try { return await lstat(path); }
-            catch (error) { if (error.code === 'ENOENT') return null; throw error; }
-          }
-          
-          // Fingerprint installed files so refreshing never silently overwrites local changes.
-          async function fingerprint(directory) {
-            const hash = createHash('sha256');
-            async function walk(path, relative = '') {
-              for (const name of (await readdir(path)).sort()) {
-                if (!relative && name === marker) continue;
-                const absolute = join(path, name);
-                const key = relative ? `${relative}/${name}` : name;
-                const info = await lstat(absolute);
-                if (info.isDirectory()) { hash.update(JSON.stringify(['dir', key])); await walk(absolute, key); }
-                else if (info.isSymbolicLink()) hash.update(JSON.stringify(['link', key, await readlink(absolute)]));
-                else if (info.isFile()) hash.update(JSON.stringify(['file', key, createHash('sha256').update(await readFile(absolute)).digest('hex')]));
-                else throw new Error(`Unexpected file type in documentation: ${key}`);
-              }
-            }
-            await walk(directory);
-            return hash.digest('hex');
-          }
-          
-          async function validateExisting() {
-            const info = await exists(target);
-            if (!info) return false;
-            if (!info.isDirectory() || info.isSymbolicLink()) throw new Error('docs/ is not a managed documentation directory. Move it aside before loading.');
-            let installed;
-            try { installed = JSON.parse(await readFile(join(target, marker), 'utf8')); }
-            catch { throw new Error('docs/ already exists but is not managed by this command. Move it aside before loading.'); }
-            if (installed.repository !== repository || installed.fingerprint !== await fingerprint(target)) {
-              throw new Error('docs/ contains local edits. Preserve them before refreshing from juice-docs.');
-            }
-            return true;
-          }
-          
-          async function load() {
-            await validateExisting();
-            const staging = await mkdtemp(join(root, '.juice-docs-load-'));
-            const checkout = join(staging, 'checkout');
-            const backup = join(staging, 'previous');
-            let swapCompleted = false;
-            try {
-              execFileSync('git', ['clone', '--depth', '1', '--single-branch', '--no-recurse-submodules', repository, checkout], { stdio: 'inherit', env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } });
-              const commit = execFileSync('git', ['-C', checkout, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-              for (const file of ['index.html', 'docs/assets/js/docs.js', 'juice.config.mjs']) {
-                if (!(await exists(join(checkout, file)))?.isFile()) throw new Error(`juice-docs is missing ${file}`);
-              }
-              await rm(join(checkout, '.git'), { recursive: true, force: true });
-              await rm(join(checkout, '.gitmodules'), { force: true });
-              // The docs upstream uses vendor/juice for standalone previews. Here Juice is the parent.
-              await rm(join(checkout, 'vendor', 'juice'), { recursive: true, force: true });
-              const upstreamConfig = join(checkout, 'juice.config.upstream.mjs');
-              if (await exists(upstreamConfig)) throw new Error('juice-docs already contains juice.config.upstream.mjs; cannot safely generate local configuration.');
-              await rename(join(checkout, 'juice.config.mjs'), upstreamConfig);
-              await writeFile(join(checkout, 'juice.config.mjs'), 'import config from "./juice.config.upstream.mjs";\nexport default { ...config, juiceRoot: "../" };\n');
-              const metadata = { repository, commit, fingerprint: await fingerprint(checkout) };
-              await writeFile(join(checkout, marker), JSON.stringify(metadata, null, 2) + '\n');
-              const hadPrevious = await validateExisting();
-              if (hadPrevious) await rename(target, backup);
-              try { await rename(checkout, target); swapCompleted = true; }
-              catch (error) { if (hadPrevious) await rename(backup, target); throw error; }
-              console.log(`Loaded Juice Docs at ${commit} into docs/. Serve the Juice root and open /docs/index.html.`);
-            } finally {
-              // If restoration itself failed, preserve the backup rather than delete user files.
-              if (await exists(backup) && !swapCompleted) console.error(`Previous documentation is preserved at ${backup}`);
-              else await rm(staging, { recursive: true, force: true });
-            }
-          }
-          
-          try { await load(); }
-          catch (error) { console.error(error.message); process.exitCode = 1; }
-          JUICE_LOADER
-          npm pkg set 'scripts.docs:load=node scripts/load-docs.mjs'
-          node --input-type=module <<'JUICE_README'
-          import fs from 'node:fs';
-          const path = 'README.md';
-          let text = fs.readFileSync(path, 'utf8');
-          const newline = text.includes('\r\n') ? '\r\n' : '\n';
-          text = text.replace(/\r\n/g, '\n');
-          text = text.replace('animation systems, brand/style assets, and the Squeeze Electron extraction tool.', 'animation systems, and brand assets. Squeeze and the documentation application are separate repositories.');
-          text = text.replace(/^- `JSDOC_SPEC\.js` and `JSDOC_EXAMPLE_FILE\.js`:.*\n/m, '');
-          text = text.replace(/### `squeeze\/`\n[\s\S]*?(?=## Root Scripts)/, '### Squeeze (separate application)\n\n[Squeeze](https://github.com/js-juice/juice-squeeze) is an independent Electron developer tool. Clone and run it separately; it is not part of the Juice checkout.\n\n');
-          text = text.replace(/^- `squeeze\/README\.md`[ \t]*$/m, '- [Squeeze README](https://github.com/js-juice/juice-squeeze)');
-          if (!text.includes('npm run docs:load')) text = text.replace('## Root Entry Points', '## Documentation\n\nThe unified documentation lives in [juice-docs](https://github.com/js-juice/juice-docs). It is not tracked in this repository. To install or refresh it on demand:\n\n```bash\nnpm run docs:load\n```\n\nServe the Juice repository root and open `/docs/index.html`. The loader uses the parent Juice checkout for previews, skips the upstream vendor/juice submodule, and refuses to overwrite local documentation edits.\n\n## Root Entry Points');
-          fs.writeFileSync(path, text.replace(/\n/g, newline));
-          JUICE_README
-          git add -- .gitignore package.json scripts/load-docs.mjs README.md
-          node --check scripts/load-docs.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          test -d .build
+          test "$(git ls-files -- scripts)" = scripts/load-docs.mjs
+          test ! -e .build/load-docs.mjs
+          before="$(git rev-parse HEAD:scripts/load-docs.mjs)"
+          git mv scripts/load-docs.mjs .build/load-docs.mjs
+          test "$(git rev-parse :.build/load-docs.mjs)" = "$before"
+          npm pkg set 'scripts.docs:load=node .build/load-docs.mjs'
+          git add package.json
+          node --check .build/load-docs.mjs
           npm run docs:load
           test -f docs/index.html
-          test -f docs/docs/assets/js/docs.js
-          test ! -e docs/.git
-          test ! -e docs/vendor/juice
           git check-ignore docs/index.html
-          test -z "$(git ls-files -- docs)"
-          node --input-type=module -e 'import config from "./docs/juice.config.mjs"; if (config.juiceRoot !== "../") process.exit(1)'
-          npm run docs:load
-          printf 'local test edit\n' > docs/local-edit-test.txt
-          if npm run docs:load; then echo 'Loader overwrote a local edit unexpectedly' >&2; exit 1; fi
-          test -f docs/local-edit-test.txt
-          rm docs/local-edit-test.txt
-          echo 'Verified fresh installation, refresh, ignored status, preview config, and local-edit protection'
-          candidate_status=0
-          npm test > "$RUNNER_TEMP/candidate.log" 2>&1 || candidate_status=$?
-          test "$baseline_status" = "$candidate_status"
-          if [ "$candidate_status" -ne 0 ]; then
-            for state in baseline candidate; do
-              grep -E '^(✖|not ok )' "$RUNNER_TEMP/$state.log" | sed -E 's/ \([0-9.]+ms\)$//' | sort > "$RUNNER_TEMP/$state-failures"
-              test -s "$RUNNER_TEMP/$state-failures"
-            done
-            diff -u "$RUNNER_TEMP/baseline-failures" "$RUNNER_TEMP/candidate-failures"
-            cat "$RUNNER_TEMP/candidate-failures"
-            echo 'Same failures as unchanged master; no new test failures'
-          else echo 'Baseline and updated tests passed'; fi
-          git diff --cached --quiet -- . ':!squeeze' ':!docs' ':!.gitmodules' ':!.gitignore' ':!package.json' ':!scripts/load-docs.mjs' ':!README.md'
+          test -z "$(git ls-files -- scripts docs squeeze)"
+          node --input-type=module -e 'import config from "./docs/juice.config.mjs"; if(config.juiceRoot !== "../") process.exit(1)'
+          git diff --cached --quiet -- . ':!scripts/load-docs.mjs' ':!.build/load-docs.mjs' ':!package.json'
           git diff --cached --stat
-          git commit -m 'Keep Squeeze independent and load Juice Docs on demand'
-          git diff --quiet "$base" HEAD -- . ':!squeeze' ':!docs' ':!.gitmodules' ':!.gitignore' ':!package.json' ':!scripts/load-docs.mjs' ':!README.md'
+          git commit -m "Move documentation loader into existing .build directory"
+          git diff --quiet "$base" HEAD -- . ':!scripts/load-docs.mjs' ':!.build/load-docs.mjs' ':!package.json'
           git ls-tree HEAD animation data forms styles ui
-          test -z "$(git ls-tree HEAD squeeze docs)"
-          echo 'Remaining legacy brand path references (for follow-up):'
-          git grep --recurse-submodules -Il -E 'brand/(style|fonts|templates|scripts|tmp)' HEAD -- . ':!README.md' ':!package.json' ':!brand' || true
-      - name: Publish verified main repository changes
+      - name: Publish only the verified move
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
