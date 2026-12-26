@@ -59,6 +59,7 @@
       "animation/examples/docs/stage.html",
       "animation/examples/docs/timeline.html",
       "animation/examples/docs/viewer-stage.html",
+      "animation/examples/example.mjs",
       "animation/examples/index.html",
       "animation/examples/lab/body.html",
       "animation/examples/lab/body.mjs",
@@ -618,6 +619,7 @@
       "forms/examples/docs/form-info.html",
       "forms/examples/docs/input-button.html",
       "forms/examples/docs/input-text.html",
+      "forms/examples/example.mjs",
       "forms/examples/index copy.html",
       "forms/examples/index.html",
       "forms/forms/Form.mjs",
@@ -640,6 +642,7 @@
       "forms/styles.css",
       "forms/test.html",
       "forms/wysiwyg-smoke.html",
+      "index.html",
       "juice.js",
       "package-lock.json",
       "package.json",
@@ -695,6 +698,7 @@
       "ui/components/charting/renderers/ScatterChartRenderer.mjs",
       "ui/components/chat/chat-box.mjs",
       "ui/components/controls/checklist.mjs",
+      "ui/components/controls/index.mjs",
       "ui/components/controls/joystick.mjs",
       "ui/components/controls/switch.mjs",
       "ui/components/controls/tabs.mjs",
@@ -719,11 +723,15 @@
       "ui/components/media/slider.mjs",
       "ui/components/media/test.html",
       "ui/components/media/thumbnail.mjs",
+      "ui/components/menus/contextmenu.mjs",
+      "ui/components/menus/test.html",
       "ui/components/modal.mjs",
+      "ui/components/notification.mjs",
       "ui/components/notifications/notification.mjs",
       "ui/components/notifications/notifications.mjs",
       "ui/components/notifications/notifier.mjs",
       "ui/components/notifications/README.md",
+      "ui/components/notifier.mjs",
       "ui/components/scroll.mjs",
       "ui/components/shapes/2d/circle.mjs",
       "ui/components/shapes/2d/shape2d.mjs",
@@ -867,6 +875,7 @@
       "brand/templates/css",
       "brand/templates/includes",
       "brand/tmp",
+      "brand/tmp/pdfs",
       "config",
       "core",
       "core/Animation",
@@ -880,9 +889,12 @@
       "core/Components/Composition",
       "core/Components/Form",
       "core/Components/Form/sass",
+      "core/Components/Gauge",
       "core/Components/Shapes",
       "core/Components/Shapes/2d",
       "core/Components/Shapes/3d",
+      "core/Components/UI",
+      "core/Components/UI/Keyboard",
       "core/Control",
       "core/Control/DragDrop",
       "core/Crypto",
@@ -896,6 +908,7 @@
       "core/File",
       "core/Form",
       "core/Form/CustomInputs",
+      "core/Google",
       "core/Graphics",
       "core/Graphics/Canvas",
       "core/Graphics/Canvas/filters",
@@ -954,6 +967,11 @@
       "forms/presets",
       "forms/previews",
       "squeeze",
+      "squeeze/out",
+      "squeeze/out/make",
+      "squeeze/out/make/zip",
+      "squeeze/out/make/zip/win32",
+      "squeeze/out/make/zip/win32/x64",
       "squeeze/src",
       "squeeze/src/renderer",
       "squeeze/src/renderer/imgs",
@@ -968,11 +986,13 @@
       "ui/components/charting/renderers",
       "ui/components/chat",
       "ui/components/controls",
+      "ui/components/gauge",
       "ui/components/graphics",
       "ui/components/keyboard",
       "ui/components/lists",
       "ui/components/media",
       "ui/components/media/assets",
+      "ui/components/menus",
       "ui/components/notifications",
       "ui/components/shapes",
       "ui/components/shapes/2d",
@@ -1001,45 +1021,50 @@
     "indexes": {
       "a": {
         "start": 0,
-        "end": 194,
-        "entries": 195
+        "end": 195,
+        "entries": 196
       },
       "b": {
-        "start": 195,
-        "end": 254,
+        "start": 196,
+        "end": 255,
         "entries": 60
       },
       "c": {
-        "start": 255,
-        "end": 491,
+        "start": 256,
+        "end": 492,
         "entries": 237
       },
       "d": {
-        "start": 492,
-        "end": 546,
+        "start": 493,
+        "end": 547,
         "entries": 55
       },
       "f": {
-        "start": 547,
-        "end": 638,
-        "entries": 92
+        "start": 548,
+        "end": 640,
+        "entries": 93
+      },
+      "i": {
+        "start": 641,
+        "end": 641,
+        "entries": 1
       },
       "j": {
-        "start": 639,
-        "end": 639,
+        "start": 642,
+        "end": 642,
         "entries": 1
       },
       "p": {
-        "start": 640,
-        "end": 641,
+        "start": 643,
+        "end": 644,
         "entries": 2
       },
       "R": {
-        "start": 642,
-        "end": 642,
+        "start": 645,
+        "end": 645,
         "entries": 1
       }
     }
   },
-  "hash": "6b926b54700bd6a49fb056213b066abdbc633429c048598c1273bfa2d636c2e5"
+  "hash": "03d88c18cfa334a4dc50429fc5828a49c91184b2dc07d96c7a930851a7202acd"
 }
