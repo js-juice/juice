@@ -10,3 +10,11 @@
 	path = animation
 	url = https://github.com/js-juice/juice-animation.git
 	branch = main
+[submodule "forms"]
+	path = forms
+	url = https://github.com/js-juice/juice-forms.git
+	branch = source
+[submodule "styles"]
+	path = styles
+	url = https://github.com/js-juice/juice-styles.git
+	branch = source
