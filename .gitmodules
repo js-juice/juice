@@ -18,3 +18,7 @@
 	path = styles
 	url = https://github.com/js-juice/juice-styles.git
 	branch = source
+[submodule "squeeze"]
+	path = squeeze
+	url = https://github.com/js-juice/juice-squeeze.git
+	branch = source
