@@ -5,8 +5,6 @@
   "main": "index.js",
   "scripts": {
     "build": "cd .build && node run.js",
-    "scss:build": "sass brand/style:brand/templates/css --style=expanded --no-source-map",
-    "scss:watch": "sass --watch brand/style:brand/templates/css --style=expanded --no-source-map",
     "test": "node --test ui/tests/*.test.mjs",
     "test:ui": "node --test ui/tests/*.test.mjs",
     "manifest:animation-components": "node animation/components/generate-component-manifest.mjs",
@@ -15,13 +13,11 @@
     "docs:standardize-components": "node scripts/standardize-component-docs.mjs",
     "manifest:components:from-docs": "node scripts/generate-component-manifest-from-docs.mjs",
     "make:forminput": "cd forms/.make && node input.js",
-    "docs:load": "node .build/load-docs.mjs"
+    "docs:load": "node .build/load-docs.mjs",
+    "styles:install": "npm --prefix styles install"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "module",
-  "devDependencies": {
-    "sass": "^1.97.3"
-  }
+  "type": "module"
 }

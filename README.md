@@ -14,7 +14,7 @@ This README intentionally excludes the `waiting/` directory.
 
 - Node.js with ES module support
 - npm
-- Sass is installed through the root dev dependencies for brand/style builds
+- The styles package has its own dependencies (Sass, chokidar). Install them from `styles/` only when you use that package.
 
 Install root dependencies:
 
@@ -172,11 +172,6 @@ Brand assets, documentation templates, stylesheet sources, and documentation too
 - Logo/icon source and exported assets: SVG, PNG, JPG, and AI files
 - `brand/fonts/`: bundled web fonts and demos
 - `brand/style/`: SCSS source for default, docs, forms, Juice, pages, and playground preview styling
-- `brand/templates/`: compiled CSS, blank template, and shared HTML includes
-- `brand/scripts/`: component/doc manifest generation and JSDoc refinement scripts
-- `brand/tmp/`: analysis and rewrite helper scripts
-
-Root SCSS build scripts compile `brand/style` into `brand/templates/css`.
 
 ### `styles/`
 
@@ -202,8 +197,7 @@ npm run watch
 
 Defined in root `package.json`:
 
-- `npm run scss:build`: compile `brand/style` SCSS into `brand/templates/css`
-- `npm run scss:watch`: watch and compile `brand/style` SCSS into `brand/templates/css`
+- `npm run styles:install`: install the styles package dependencies from `styles/`
 - `npm test`: run `ui/tests/*.test.mjs`
 - `npm run test:ui`: run `ui/tests/*.test.mjs`
 - `npm run manifest:animation-components`: run `animation/components/generate-component-manifest.mjs`
