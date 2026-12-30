@@ -44,7 +44,7 @@ import juice from "./juice.js";
 const file = juice.currentFile(import.meta);
 ```
 
-To change the shared configuration, either merge into `juice.config` or use the optional `configureJuice` helper from `config/juice-config.mjs`:
+To change the shared configuration, merge into `juice.config`:
 
 ```js
 import juice from "./juice.js";
