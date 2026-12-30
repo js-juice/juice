@@ -34,16 +34,22 @@ Serve the Juice repository root and open `/docs/index.html`. The loader uses the
 
 ## Root Entry Points
 
-- `juice.js`: root framework entry point. It initializes shared config, exposes the global `juice` instance, provides dynamic import helpers, path helpers, event registration/dispatch, storage, queues, class blending, and `currentFile(import.meta)`.
-- `config/juice-config.mjs`: shared configuration source for core, data, forms, and UI. It exports `configureJuice`, `extendJuiceConfig`, `getJuiceConfig`, `resetJuiceConfig`, and the `JUICE_CONFIG` proxy.
+- `juice.js`: root framework entry point. Importing it creates the shared `juice` instance with `juice.config`, `juice.currentFile(import.meta)`, dynamic import helpers, path helpers, event registration/dispatch, storage, queues, and class blending.
 
 Basic import:
 
 ```js
-import juice, { config, currentFile } from "./juice.js";
-import { configureJuice } from "./config/juice-config.mjs";
+import juice from "./juice.js";
 
-configureJuice({
+const file = juice.currentFile(import.meta);
+```
+
+To change the shared configuration, either merge into `juice.config` or use the optional `configureJuice` helper from `config/juice-config.mjs`:
+
+```js
+import juice from "./juice.js";
+
+juice.config.merge({
     forms: {
         layout: {
             maxColumns: 2
