@@ -198,11 +198,9 @@ npm run watch
 Defined in root `package.json`:
 
 - `npm run styles:install`: install the styles package dependencies from `styles/`
+- `npm run build`: build `config/manifest.json` and `animation/components/component-manifest.json`
 - `npm test`: run `ui/tests/*.test.mjs`
 - `npm run test:ui`: run `ui/tests/*.test.mjs`
-- `npm run manifest:animation-components`: run `animation/components/generate-component-manifest.mjs`
-
-The root package also contains manifest/docs script names that reference a root `scripts/` directory. In this checkout, the matching script files are under `brand/scripts/`, so verify the script path before using those commands.
 
 ## Testing
 
