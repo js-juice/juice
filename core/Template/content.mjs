@@ -193,7 +193,11 @@ export class TokenContent extends EventEmitter {
             configs[token.id] = token.config;
         }
         const contentConfig = { root: this.root, context: context, configs };
-        const tokenContent = `<!-- token:content ${JSON.stringify(contentConfig)} -->`;
+        // Escape angle brackets so HTML in the context cannot close the comment early.
+        const tokenData = JSON.stringify(contentConfig)
+            .replace(/</g, "\\u003c")
+            .replace(/>/g, "\\u003e");
+        const tokenContent = `<!-- token:content ${tokenData} -->`;
         if (rendered.includes("</body>")) {
             rendered = rendered.replace("</body>", tokenContent + "</body>");
         } else {
