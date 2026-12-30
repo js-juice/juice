@@ -198,7 +198,7 @@ npm run watch
 Defined in root `package.json`:
 
 - `npm run styles:install`: install the styles package dependencies from `styles/`
-- `npm run build`: build `config/manifest.json` and `animation/components/component-manifest.json`
+- `npm run build`: build `config/manifest.json`
 - `npm test`: run `ui/tests/*.test.mjs`
 - `npm run test:ui`: run `ui/tests/*.test.mjs`
 

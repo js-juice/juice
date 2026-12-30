@@ -4,7 +4,6 @@
       ".gitmodules",
       "animation/anchor.mjs",
       "animation/angles.mjs",
-      "animation/animation-doc-manifest.json",
       "animation/animation.mjs",
       "animation/backups/particle-system-2026-03-01T000000/emitter.mjs",
       "animation/backups/particle-system-2026-03-01T000000/particle-state-buffer.mjs",
@@ -21,7 +20,6 @@
       "animation/components/canvas/animation-canvas.mjs",
       "animation/components/canvas/asset.mjs",
       "animation/components/canvas/shapes.mjs",
-      "animation/components/component-manifest.json",
       "animation/components/container.mjs",
       "animation/components/filters/filter.mjs",
       "animation/components/filters/filters.mjs",
@@ -574,7 +572,6 @@
       "forms/compat/Form/Builder.mjs",
       "forms/compat/Form/CustomInputs/TargetInput.mjs",
       "forms/components/checkable-content-view.mjs",
-      "forms/components/component-manifest.json",
       "forms/components/component-util.mjs",
       "forms/components/form-info.mjs",
       "forms/components/form-info.test.mjs",
@@ -1010,5 +1007,5 @@
     ],
     "indexes": {}
   },
-  "hash": "84da980dfac14a9ae6aa57669fd3d149d9f1649464c3e93e37eed26ad6892717"
+  "hash": "2110599b033ac9f421bcc83e083ad9231a837d7b5c6ff2f44b63d7341f7fe1d8"
 }
