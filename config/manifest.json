@@ -585,8 +585,9 @@
       "forms/components/input-code.mjs",
       "forms/components/input-code.test.mjs",
       "forms/components/input-color-palette.mjs",
+      "forms/components/input-color-picker.mjs",
+      "forms/components/input-color-picker.test.mjs",
       "forms/components/input-color.mjs",
-      "forms/components/input-color.test.mjs",
       "forms/components/input-colorstops.mjs",
       "forms/components/input-component.mjs",
       "forms/components/input-dial.mjs",
@@ -1009,5 +1010,5 @@
     ],
     "indexes": {}
   },
-  "hash": "8b5a29aa9b7d3074ac8809d2d80eb1ec71a3bc2e6fd3b60b8bf34849c85ed076"
+  "hash": "84da980dfac14a9ae6aa57669fd3d149d9f1649464c3e93e37eed26ad6892717"
 }
