@@ -369,6 +369,9 @@ class Juice {
             modulePath = args.join("/");
         }
 
+        if (modulePath.startsWith("@juice")) modulePath = modulePath.replace("@juice", this.config.paths.cwd);
+        if (!modulePath.endsWith(".mjs") && !modulePath.endsWith(".js")) modulePath = modulePath + ".mjs";
+
         if (this._cache[modulePath]) {
             return this._cache[modulePath];
         }
