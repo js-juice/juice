@@ -350,10 +350,11 @@ class Juice {
             const modules = args.pop();
             let base = args.join("/");
             if (!base.startsWith("/") && !base.startsWith("./")) base = "./" + base;
-            const loaded = [];
+            const loaded = {};
             for (const m of modules) {
                 const path = base + "/" + (!m.endsWith(".mjs") && !m.endsWith(".js") ? m + ".mjs" : m);
-                loaded.push(moduleConfig !== null ? await this.import(path, moduleConfig) : await this.import(path));
+                const name = m.split("/").pop().replace(/\.m?js$/, "");
+                loaded[name] = moduleConfig !== null ? await this.import(path, moduleConfig) : await this.import(path);
             }
             return loaded;
         }
