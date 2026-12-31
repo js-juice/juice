@@ -657,7 +657,6 @@
       "forms/test.html",
       "forms/wysiwyg-smoke.html",
       "juice.js",
-      "package-lock.json",
       "package.json",
       "README.md",
       "styles/.gitignore",
@@ -1007,5 +1006,5 @@
     ],
     "indexes": {}
   },
-  "hash": "2110599b033ac9f421bcc83e083ad9231a837d7b5c6ff2f44b63d7341f7fe1d8"
+  "hash": "155f6ec7f941b7489c4fdf09328de2ef2ffe16ca73553ba153c431216c123e39"
 }

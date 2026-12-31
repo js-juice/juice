@@ -173,6 +173,8 @@ Brand assets, documentation templates, stylesheet sources, and documentation too
 - `brand/fonts/`: bundled web fonts and demos
 - `brand/style/`: SCSS source for default, docs, forms, Juice, pages, and playground preview styling
 
+Brand style SCSS is compiled through the styles package scripts: `npm --prefix styles run brand:build` and `npm --prefix styles run brand:watch`.
+
 ### `styles/`
 
 Standalone styles package.
